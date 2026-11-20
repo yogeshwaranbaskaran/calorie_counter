@@ -1,5 +1,6 @@
-import { getFoods, getFood, putFood, deleteFood, normalize } from '../src/store.js'
+import { getFoods, getFood, putFood, deleteFood, normalize, getSavedMeals, putSavedMeal, deleteSavedMeal } from '../src/store.js'
 import { findSimilar } from '../src/tools.js'
+import { foodUsage } from '../src/usage.js'
 import { send, requireUser, readBody } from '../src/http.js'
 
 // The personal food table over HTTP, for agents that live outside this app
@@ -9,6 +10,12 @@ import { send, requireUser, readBody } from '../src/http.js'
 //   GET  /api/foods?names=dosa,sambar   -> { hits, misses }
 //   POST /api/foods {name, unit, ...}   -> { saved } | { error: similar_food_already_exists }
 //   DELETE /api/foods?name=dal          -> { deleted } - forget a food (its logged rows stay)
+//
+// The app's own picker uses two more shapes:
+//   GET /api/foods?stats=1              -> { foods (each with uses, usual_qty, slots), meals }
+//   /api/foods?kind=meals               -> saved meals: GET list, POST create/update, DELETE ?id=
+// Saved meals live here rather than in api/meals.js because Vercel's Hobby
+// plan allows 12 functions per deployment, and api/ already has 12.
 const NUMS = ['grams_per_unit', 'kcal', 'protein_g', 'carbs_g', 'fat_g', 'sugar_g']
 
 export default async function handler(req, res) {
@@ -16,10 +23,19 @@ export default async function handler(req, res) {
   if (!who) return
 
   try {
+    const q = new URL(req.url, 'http://x').searchParams
+    if (q.get('kind') === 'meals') return await savedMeals(req, res, who.userId, q)
+
     if (req.method === 'GET') {
-      const q = new URL(req.url, 'http://x').searchParams
       const names = (q.get('names') || '').split(',').map((s) => s.trim()).filter(Boolean)
       const all = await getFoods(who.userId)
+      if (q.get('stats')) {
+        const usage = await foodUsage(who.userId, all)
+        return send(res, 200, {
+          foods: Object.values(all).map((f) => ({ ...f, uses: 0, ...usage[f.name] })),
+          meals: await getSavedMeals(who.userId),
+        })
+      }
       if (!names.length) return send(res, 200, { foods: Object.values(all) })
       const hits = {}, misses = []
       for (const raw of names) {
@@ -63,4 +79,45 @@ export default async function handler(req, res) {
   } catch (err) {
     return send(res, 500, { error: String(err.message ?? err) })
   }
+}
+
+// A saved meal may only hold foods that are already in your table, with a
+// real quantity. Anything new goes through the agent first, which is where
+// a food's numbers are looked up and confirmed.
+const MAX_ITEMS = 40
+
+async function savedMeals(req, res, userId, q) {
+  if (req.method === 'GET') return send(res, 200, { meals: await getSavedMeals(userId) })
+
+  if (req.method === 'DELETE') {
+    const id = q.get('id')
+    if (!/^\d+$/.test(id ?? '')) return send(res, 400, { error: 'id required' })
+    return send(res, 200, { deleted: await deleteSavedMeal(userId, id) })
+  }
+
+  if (req.method !== 'POST') return send(res, 405, { error: 'GET, POST or DELETE only' })
+  const body = await readBody(req)
+  const name = String(body.name ?? '').trim()
+  if (!name) return send(res, 400, { error: 'Give the meal a name.' })
+  if (name.length > 60) return send(res, 400, { error: 'Keep the name under 60 characters.' })
+  if (!Array.isArray(body.items) || !body.items.length) return send(res, 400, { error: 'Add at least one food.' })
+  if (body.items.length > MAX_ITEMS) return send(res, 400, { error: `A meal can hold up to ${MAX_ITEMS} foods.` })
+
+  const foods = await getFoods(userId)
+  const merged = new Map() // the same food twice is one line with both amounts
+  for (const it of body.items) {
+    const key = normalize(String(it?.name ?? ''))
+    const qty = Number(it?.qty)
+    if (!foods[key]) return send(res, 400, { error: `"${it?.name}" is not in your foods.` })
+    if (!Number.isFinite(qty) || qty <= 0 || qty > 100000) return send(res, 400, { error: `Check the amount for ${key}.` })
+    merged.set(key, Math.round(((merged.get(key) ?? 0) + qty) * 100) / 100)
+  }
+  const items = [...merged].map(([n, qty]) => ({ name: n, qty }))
+  const id = body.id == null ? null : /^\d+$/.test(String(body.id)) ? String(body.id) : undefined
+  if (id === undefined) return send(res, 400, { error: 'bad id' })
+
+  const out = await putSavedMeal(userId, { id, name, slot: body.slot ?? null, items })
+  if (out.error === 'name_taken') return send(res, 409, { error: `You already have a meal called "${out.existing}".`, code: 'name_taken' })
+  if (out.error) return send(res, 404, { error: 'That meal no longer exists.' })
+  return send(res, 200, out)
 }

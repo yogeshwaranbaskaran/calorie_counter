@@ -360,6 +360,67 @@ export async function setTargets(userId, t) {
   ;(await import('./auth.js')).forgetUser(userId)
 }
 
+/* ------------------------------------------------------------ saved meals */
+//
+// A saved meal is a name plus [{name, qty}] pointing into the foods table.
+// Validation (do those foods exist?) is the caller's job; this file only
+// stores. The JSON backend is single-user, like the rest of it.
+
+const mealRow = (r) => ({ id: Number(r.id), name: r.name, slot: r.slot ?? null, items: r.items ?? [] })
+
+export async function getSavedMeals(userId) {
+  if (!remote) return (await readJson('saved_meals.json', [])).map(mealRow)
+  const rows = await q(
+    'select id, name, slot, items from saved_meals where user_id is not distinct from $1 order by name', [userId])
+  return rows.map(mealRow)
+}
+
+// Creates when there is no id, else updates that meal. Two meals with one name
+// would be indistinguishable in the picker, so a clash is refused rather than
+// silently overwriting - checked here because the unique index cannot see a
+// NULL user_id (single-user mode).
+export async function putSavedMeal(userId, { id = null, name, slot = null, items }) {
+  const row = { name: normalize(name), slot: MEALS.includes(slot) ? slot : null, items }
+  const all = await getSavedMeals(userId)
+  const clash = all.find((m) => m.name === row.name && String(m.id) !== String(id))
+  if (clash) return { error: 'name_taken', existing: clash.name }
+
+  if (!remote) {
+    if (id != null) {
+      const i = all.findIndex((m) => String(m.id) === String(id))
+      if (i < 0) return { error: 'not_found' }
+      all[i] = { ...all[i], ...row }
+      await writeJson('saved_meals.json', all)
+      return { saved: all[i] }
+    }
+    const saved = { id: all.reduce((m, r) => Math.max(m, r.id), 0) + 1, ...row }
+    await writeJson('saved_meals.json', [...all, saved])
+    return { saved }
+  }
+  // jsonb goes over the wire as text: node-postgres would send a JS array as
+  // a Postgres array literal, which jsonb rejects.
+  const json = JSON.stringify(row.items)
+  const rows = id != null
+    ? await q(`update saved_meals set name=$3, slot=$4, items=$5::jsonb, updated_at=now()
+               where id=$1 and user_id is not distinct from $2 returning id, name, slot, items`,
+              [id, userId, row.name, row.slot, json])
+    : await q(`insert into saved_meals (user_id, name, slot, items) values ($1,$2,$3,$4::jsonb)
+               returning id, name, slot, items`, [userId, row.name, row.slot, json])
+  return rows[0] ? { saved: mealRow(rows[0]) } : { error: 'not_found' }
+}
+
+export async function deleteSavedMeal(userId, id) {
+  if (!remote) {
+    const all = await readJson('saved_meals.json', [])
+    const kept = all.filter((m) => String(m.id) !== String(id))
+    await writeJson('saved_meals.json', kept)
+    return kept.length !== all.length
+  }
+  const rows = await q(
+    'delete from saved_meals where id=$1 and user_id is not distinct from $2 returning id', [id, userId])
+  return rows.length > 0
+}
+
 /* ---------------------------------------------------------------- library */
 
 // Shared reference data (USDA), per 100g. Every query word must appear in the

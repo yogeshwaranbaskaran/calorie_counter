@@ -374,6 +374,95 @@ nav button svg{width:56px; height:30px; padding:4px 17px; border-radius:999px; t
 nav button.on{color:var(--text)}
 nav button.on svg{background:rgba(125,216,143,.15); color:var(--accent)}
 
+/* ---------------- picker: suggestions, usual chips ---------------- */
+footer{position:relative}
+.composer{padding-left:5px}
+#lib{flex:0 0 auto; width:38px; height:38px; border-radius:50%; border:0; padding:0; cursor:pointer;
+  background:rgba(125,216,143,.1); color:var(--accent); display:grid; place-items:center}
+#lib svg{width:19px; height:19px}
+#lib:active{background:rgba(125,216,143,.2)}
+#sugg{position:absolute; left:10px; right:10px; bottom:calc(100% + 6px); z-index:40;
+  background:var(--surface); border:1px solid var(--line2); border-radius:18px; padding:6px;
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.95); max-height:min(50vh, 380px); overflow-y:auto;
+  animation:pop .16s var(--ease) both}
+#sugg[hidden]{display:none}
+@keyframes pop{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+.sghd{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 8px 7px;
+  font-size:11px; color:var(--faint); font-weight:700; letter-spacing:.08em; text-transform:uppercase}
+.sghd button{background:none; border:0; color:var(--accent); font:inherit; font-size:12.5px; letter-spacing:0;
+  text-transform:none; font-weight:600; cursor:pointer; padding:2px 4px}
+.sgft{padding:6px 10px 4px; font-size:12px; color:var(--faint); border-top:1px solid var(--line); margin-top:4px}
+.sg{display:flex; align-items:center; gap:11px; width:100%; padding:8px 10px; border:0; border-radius:12px;
+  background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer}
+.sg:hover, .sg.on{background:var(--raised)}
+.sg .si{width:32px; height:32px; border-radius:10px; display:grid; place-items:center; flex:0 0 auto;
+  background:var(--raised); color:var(--muted); font-size:13px; font-weight:700}
+.sg:hover .si, .sg.on .si{background:var(--line2)}
+.sg .si svg{width:17px; height:17px}
+.sg.meal .si{background:rgba(242,179,91,.13); color:#f2b35b}
+.sg .st{flex:1; min-width:0}
+.sg .st b{display:block; font-weight:550; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sg .st small{display:block; color:var(--faint); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sg .sk{font-size:14px; font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap}
+.sg .sk small{color:var(--faint); font-weight:500; font-size:11px; margin-left:2px}
+.sg.added .sk{color:var(--accent); font-size:12.5px}
+.chips{display:flex; flex-wrap:wrap; gap:7px; padding:0 4px 4px}
+.chip{display:flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px; max-width:100%;
+  background:var(--raised); border:1px solid var(--line2); color:var(--text); font:inherit; font-size:13.5px; cursor:pointer}
+.chip small{color:var(--faint); font-size:11.5px; font-variant-numeric:tabular-nums; white-space:nowrap}
+.chip.meal{border-color:rgba(242,179,91,.38)}
+.chip svg{width:14px; height:14px; color:#f2b35b; flex:0 0 auto}
+.chip:active{border-color:var(--accent)}
+
+/* ---------- saved meals + foods sheet, meal builder ---------- */
+.sheet.tall{max-height:88vh; max-height:88dvh; display:flex; flex-direction:column}
+.sheet .scroll{overflow-y:auto; min-height:0; flex:1 1 auto; margin:0 -6px; padding:0 6px}
+.seg{display:flex; background:var(--raised); border-radius:12px; padding:3px; margin-bottom:12px; flex:0 0 auto}
+.seg button{flex:1; padding:8px; border:0; border-radius:9px; background:none; color:var(--muted);
+  font:inherit; font-size:14px; font-weight:600; cursor:pointer}
+.seg button.on{background:var(--surface); color:var(--text); box-shadow:0 4px 12px -6px rgba(0,0,0,.8)}
+.sheet .search{width:100%; padding:11px 14px; font-size:16px; border-radius:12px; border:1px solid var(--line2);
+  background:var(--raised); color:var(--text); font-family:inherit; margin-bottom:6px}
+.sheet .search:focus{outline:none; border-color:var(--accent)}
+.sheet .note{color:var(--muted); font-size:13px; margin:4px 2px 10px; text-align:left}
+.sheet .note.mid{text-align:center; padding:14px 8px 6px}
+.mrow{display:flex; align-items:center; gap:2px}
+.mrow .sg{flex:1; min-width:0}
+.medit{width:38px; height:38px; border-radius:10px; border:0; background:none; color:var(--faint); cursor:pointer;
+  display:grid; place-items:center; flex:0 0 auto}
+.medit svg{width:16px; height:16px}
+.medit:hover{background:var(--raised); color:var(--text)}
+.srow.make{color:var(--accent); background:rgba(125,216,143,.07); border:1px dashed rgba(125,216,143,.35)}
+.srow.make svg{color:var(--accent)}
+.field .opt{color:var(--faint)}
+.mbi{display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line)}
+.mbi .n{flex:1; min-width:0; font-weight:550; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mbi input{width:66px; padding:7px; font-size:15px; text-align:right; border-radius:9px; border:1px solid var(--line2);
+  background:var(--raised); color:var(--text); font-family:inherit; font-variant-numeric:tabular-nums}
+.mbi input:focus{outline:none; border-color:var(--accent)}
+.mbi .u{color:var(--faint); font-size:11.5px; width:36px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mbi .k{font-size:13.5px; font-weight:650; font-variant-numeric:tabular-nums; min-width:44px; text-align:right; white-space:nowrap}
+.mbi .x{width:28px; height:28px; border:0; border-radius:9px; background:none; color:var(--faint); font-size:18px; cursor:pointer; flex:0 0 auto}
+.mbi .x:hover{background:var(--raised)}
+.mb-tot{display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 14px; border-top:1px solid var(--line);
+  padding-top:10px; margin-top:8px; flex:0 0 auto}
+.mb-tot .gk{font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1}
+.mb-tot .gk small{font-size:12px; color:var(--muted); font-weight:500; margin-left:4px}
+.sheet .err{margin:8px 2px 0}
+.sheet .acts{flex:0 0 auto}
+.b.danger{color:var(--danger); flex:0 0 auto; padding:12px 14px}
+.b.danger.armed{background:rgba(239,125,125,.14); border-color:rgba(239,125,125,.45)}
+
+/* review card extras */
+.review .once{margin:-4px 0 10px; font-size:12.5px}
+.review .more{font-size:12.5px; color:var(--faint); margin:8px 0 0}
+.acts .b.ghost{flex:0 0 auto; background:none; border-color:transparent; color:var(--muted); padding:12px 8px; font-weight:550; font-size:13.5px}
+.prow.flash{animation:flash .9s ease}
+@keyframes flash{0%,100%{background:transparent} 30%{background:rgba(125,216,143,.14)}}
+.savem{display:block; margin:0 auto 6px; background:none; border:0; color:var(--faint); font:inherit; font-size:12.5px; cursor:pointer; padding:6px 10px}
+.savem:hover, .savem:active{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){ #sugg, .prow.flash{animation:none} }
+
 /* ---------------- auth screens ---------------- */
 .gate{margin:auto; padding:26px 22px; max-width:380px; width:100%}
 
@@ -540,8 +629,11 @@ nav button.on svg{background:rgba(125,216,143,.15); color:var(--accent)}
 <main id="view"></main>
 
 <footer id="bar">
+  <div id="sugg" hidden></div>
   <div class="composer">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+    <button id="lib" aria-label="saved meals and your foods">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7.5c0-1.6 1.2-1.9 1.2-3.5M12 7.5c0-1.6 1.2-1.9 1.2-3.5M16 7.5c0-1.6 1.2-1.9 1.2-3.5"/></svg>
+    </button>
     <input id="say" placeholder="What did you eat?" autocomplete="off" enterkeyhint="send">
     <button class="b go" id="send" aria-label="send">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
@@ -728,6 +820,7 @@ const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 // "150 g", "3 pieces", "1 bowl" - the amount reads after the name, quietly.
 const qtyText = (qty, unit) => {
   const u = String(unit ?? '')
+  qty = Math.round(Number(qty) * 100) / 100   // 100 g of banana is 0.840336… pieces
   if (['g', 'ml'].includes(u.toLowerCase())) return `${qty} ${u}`
   return `${qty} ${Number(qty) === 1 || /s$/.test(u) ? u : u + 's'}`
 }
@@ -762,6 +855,7 @@ function mealCards(rows) {
                       : `<button class="add" data-m="${m}" aria-label="add ${m}">${PLUS}</button>`}
       </div>
       ${list.length ? `<div class="ents">${list.map((r) => entRow(r, true)).join('')}</div>` : ''}
+      ${m && list.length >= 2 ? `<button class="savem" data-m="${m}">save this ${m} as a meal</button>` : ''}
     </section>`
   }).join('')
 }
@@ -879,7 +973,26 @@ async function viewLog() {
   view.querySelectorAll('.mealc .add').forEach((b) => (b.onclick = () => {
     const say = $('say')
     say.value = `${b.dataset.m}: `
+    sgArmed = true   // shows your usual for that meal straight away
     say.focus(); say.setSelectionRange(say.value.length, say.value.length)
+    paintSugg()
+  }))
+
+  // A meal you just logged is the easiest one to save: everything is already
+  // there at the right amounts.
+  view.querySelectorAll('.mealc .savem').forEach((b) => (b.onclick = async () => {
+    try { await loadLib() } catch { return bubble('err', 'Could not load your foods. Try again.') }
+    const m = b.dataset.m, qty = new Map(), skipped = []
+    for (const r of d.rows.filter((x) => x.meal === m)) {
+      const f = lib.byName.get(r.name)
+      // Only rows still in the table, in the unit it uses now.
+      if (!f || String(f.unit) !== String(r.unit)) { skipped.push(r.name); continue }
+      qty.set(r.name, r2((qty.get(r.name) ?? 0) + Number(r.qty)))
+    }
+    mealBuilder(null, {
+      slot: m, items: [...qty].map(([name, q]) => ({ name, qty: q })),
+      note: skipped.length ? `Left out ${skipped.join(', ')}: not in your foods as logged.` : '',
+    })
   }))
 
   if (d.rows.length) {
@@ -948,16 +1061,23 @@ async function viewLog() {
 }
 
 /* ============================================================ proposal */
-function proposalCard(p) {
-  const rows = p.rows.map((r) => ({ ...r }))
+// opts.picked: built by the picker, not the agent - it stays out of the
+// agent's transcript when cancelled and disappears once logged.
+// opts.title / opts.mealId: it came from a saved meal.
+function proposalCard(p, opts = {}) {
+  const rows = []
   let meal = p.meal ?? null
-  const box = el('card review', `<h3>Review and log<span class="r">${prettyDate(p.date)}</span></h3>
+  const handle = { date: p.date, open: true, addRows: null }
+  const today = p.date === isoToday()
+  const box = el('card review', `<h3>${opts.title ? esc(cap(opts.title)) : 'Review and log'}<span class="r">${prettyDate(p.date)}</span></h3>
+    ${opts.title ? `<p class="hint once">Change anything here for ${today ? 'today' : 'this day'} only. The saved meal stays as it is.</p>` : ''}
     <div class="mealpick">${['breakfast', 'lunch', 'dinner', 'snack'].map((m) => `<button data-m="${m}" class="${m === meal ? 'on' : ''}">${cap(m)}</button>`).join('')}</div>
     <div class="plist"></div>
+    ${opts.picked ? '<p class="more">Add more: type below and pick from your foods.</p>' : ''}
     <div class="ptot"><span class="gk"></span><span class="gm"></span></div>
-    <div class="after"><h5>${p.date === isoToday() ? 'today' : shortDate(p.date)} after logging</h5><div class="arows"><p class="hint">loading the day…</p></div></div>
+    <div class="after"><h5>${today ? 'today' : shortDate(p.date)} after logging</h5><div class="arows"><p class="hint">loading the day…</p></div></div>
     <div class="edited" hidden></div>
-    <div class="acts"><button class="b" data-a="no">cancel</button><button class="b go" data-a="yes">log it</button></div>`)
+    <div class="acts"><button class="b ghost" data-a="save">${opts.mealId ? 'update meal' : 'save as meal'}</button><button class="b" data-a="no">cancel</button><button class="b go" data-a="yes">log it</button></div>`)
   box.querySelectorAll('.mealpick button').forEach((b) => (b.onclick = () => {
     meal = b.dataset.m
     box.querySelectorAll('.mealpick button').forEach((x) => x.classList.toggle('on', x === b))
@@ -1008,18 +1128,27 @@ function proposalCard(p) {
   }).join('')
 
   const list = box.querySelector('.plist'), editedNote = box.querySelector('.edited')
+  const live = () => rows.filter((r) => !r.dropped)
   const paint = () => {
-    const live = rows.filter((r) => !r.dropped)
-    const sum = sumMacros(live.map(rowMacros))
+    const sum = sumMacros(live().map(rowMacros))
     box.querySelector('.gk').innerHTML = `${Math.round(sum.kcal)}<small>kcal this meal</small>`
     box.querySelector('.gm').innerHTML = macroChips(sum, true)
     if (day) box.querySelector('.arows').innerHTML = afterRows(sum)
-    box.querySelector('[data-a=yes]').disabled = live.length === 0
-    const changed = rows.filter((r) => !r.dropped && (Math.abs(r.kcal_per_unit - r.orig_kcal) >= 0.5 || r.proteinEdited))
+    box.querySelector('[data-a=yes]').disabled = live().length === 0
+    const changed = live().filter((r) => Math.abs(r.kcal_per_unit - r.orig_kcal) >= 0.5 || r.proteinEdited)
     editedNote.hidden = !changed.length
     if (changed.length) editedNote.textContent = `saves the corrected value for ${changed.map((r) => r.name).join(', ')}`
   }
-  rows.forEach((r) => {
+
+  // `merge`: a food picked again while it is already on the card flashes the
+  // row instead of adding a second one - a double tap should not log twice.
+  const addRow = (src, merge = false) => {
+    const same = merge && live().find((x) => x.name === src.name)
+    if (same) {
+      same.line.classList.remove('flash'); void same.line.offsetWidth; same.line.classList.add('flash')
+      return
+    }
+    const r = { ...src }
     r.orig_kcal = r.kcal_per_unit
     r.orig_protein = r.protein_per_unit ?? 0
     r.protein_per_unit = r.protein_per_unit ?? (r.qty ? (r.protein_g * (r.basis || 1)) / r.qty : 0)
@@ -1043,41 +1172,485 @@ function proposalCard(p) {
     line.querySelector('.k').addEventListener('input', (e) => { const v = parseFloat(e.target.value); r.kcal_per_unit = Number.isFinite(v) && v >= 0 ? v : 0; redraw() })
     line.querySelector('.p').addEventListener('input', (e) => { const v = parseFloat(e.target.value); r.protein_per_unit = Number.isFinite(v) && v >= 0 ? v : 0; r.proteinEdited = true; redraw() })
     line.querySelector('.drop').onclick = () => { r.dropped = true; line.remove(); paint() }
+    r.line = line
+    rows.push(r)
     list.appendChild(line); redraw()
-  })
+  }
+  p.rows.forEach((r) => addRow(r))
   paint()
+  handle.addRows = (more) => {
+    more.forEach((r) => addRow(r, true))
+    paint()
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
 
+  const unlist = () => { const i = chat.indexOf(box); if (i >= 0) chat.splice(i, 1); box.remove() }
+
+  box.querySelector('[data-a=save]').onclick = async () => {
+    const items = live().filter((r) => r.qty > 0).map((r) => ({ name: r.name, qty: r.qty }))
+    if (!items.length) return
+    await loadLib().catch(() => null)
+    const saved = opts.mealId && lib?.meals.find((m) => m.id === opts.mealId)
+    mealBuilder(saved || null, { items, slot: meal, name: saved?.name ?? '' })
+  }
   box.querySelector('[data-a=no]').onclick = () => {
+    handle.open = false
+    if (opts.picked) return unlist()
     box.querySelector('.acts').remove(); bubble('tools', 'not logged')
     history.push({ role: 'user', text: '(I cancelled that - do not log it)' })
   }
   box.querySelector('[data-a=yes]').onclick = async () => {
-    box.querySelectorAll('button').forEach((b) => (b.disabled = true))
     const items = rows.filter((r) => !r.dropped && r.qty > 0).map((r) => ({
       name: r.name, qty: r.qty, kcal_per_unit: r.kcal_per_unit,
       ...(r.proteinEdited ? { protein_per_unit: r.protein_per_unit } : {}),
     }))
-    const out = await api('/api/commit', { method: 'POST', body: JSON.stringify({ date: p.date, meal, items }) })
-    box.querySelector('.acts')?.remove()
+    if (!items.length) return
+    // Locked for the whole request: a second tap while the first is in
+    // flight is how the same meal got logged twice.
+    const lock = (on) => box.querySelectorAll('button, input').forEach((b) => (b.disabled = on))
+    lock(true)
+    let out
+    try {
+      out = await api('/api/commit', { method: 'POST', body: JSON.stringify({ date: p.date, meal, items }) })
+    } catch {
+      // The request may or may not have landed, so say so rather than invite
+      // a blind second tap.
+      out = { unsure: true, error: navigator.onLine === false
+        ? 'You are offline, so this was not logged. Tap log it again when you have signal.'
+        : 'Could not reach the server. Check the meals above before tapping log it again - it may have saved.' }
+    }
     if (out.written) {
+      handle.open = false
+      box.querySelector('.acts')?.remove()
       const t = out.totals
       bubble('tools ok', `logged · ${t.kcal} kcal · P ${grams(t.protein_g)}g · C ${grams(t.carbs_g)}g · Fb ${grams(t.fiber_g)}g${meal ? ` · ${meal}` : ''}`)
       const edits = (out.corrected ?? []).map((c) =>
         `${c.name} is ${c.to} kcal` + (c.protein_to != null ? ` and ${c.protein_to}g protein` : '') + ` per unit, not ${c.from}` + (c.protein_from != null ? `/${c.protein_from}g` : ''))
       history.push({ role: 'user', text: `(I confirmed and logged: ${items.map((i) => `${i.qty} x ${i.name}`).join(', ')}` + (edits.length ? `. Remember: ${edits.join('; ')}` : '') + ')' })
       if (edits.length) bubble('tools ok', `learned · ${edits.join('; ')}`)
+      if (opts.picked) unlist()
       forget()
+      loadLib(true).catch(() => {})
       render()
-    } else bubble('err', out.error || 'could not save')
+    } else {
+      lock(false)
+      paint()
+      bubble('err', out.error || 'could not save')
+      if (out.unsure) { forget(); render() }
+    }
   }
   chat.push(box)
+  draft = handle
   if (tab === 'log') { view.appendChild(box); view.scrollTop = view.scrollHeight }
+  return handle
+}
+
+/* ============================================================== picker */
+// A food you have logged before needs no agent: every number is already in
+// your table. So the picker offers your foods as you type (and your usual
+// ones before you type) and drops them straight into a review card. The
+// agent is still there for anything new, vague, or a question - press send.
+let lib = null, libP = null
+function loadLib(fresh = false) {
+  if (fresh) libP = null
+  libP ??= api('/api/foods?stats=1').then((d) => {
+    const foods = d.foods ?? []
+    lib = { foods, meals: d.meals ?? [], byName: new Map(foods.map((f) => [f.name, f])) }
+    return lib
+  }).catch((e) => { libP = null; throw e })
+  return libP
+}
+// The open review card that picked foods land in, so a meal is built up on
+// one card and logged once.
+let draft = null
+
+const basisOf = (u) => (['g', 'ml'].includes(String(u).toLowerCase()) ? 100 : 1)
+const r1 = (n) => Math.round(n * 10) / 10
+const r2 = (n) => Math.round(n * 100) / 100
+// The same maths as scale() in src/tools.js. Preview only: /api/commit
+// recomputes every number from the table, so nothing here is trusted.
+function rowFor(f, qty) {
+  const basis = basisOf(f.unit), k = qty / basis
+  return {
+    name: f.name, qty, unit: f.unit, basis,
+    kcal_per_unit: f.kcal, protein_per_unit: f.protein_g, carbs_per_unit: f.carbs_g,
+    fat_per_unit: f.fat_g, fiber_per_unit: f.fiber_g ?? 0,
+    kcal: Math.round(f.kcal * k), protein_g: r1(f.protein_g * k), carbs_g: r1(f.carbs_g * k),
+    fat_g: r1(f.fat_g * k), sugar_g: r1(f.sugar_g * k), fiber_g: r1((f.fiber_g ?? 0) * k),
+  }
+}
+const usualQty = (f) => f.usual_qty ?? (basisOf(f.unit) === 100 ? 100 : 1)
+const kcalOf = (f, qty) => Math.round((f.kcal * qty) / basisOf(f.unit))
+const mealKcal = (m) => m.items.reduce((t, i) => { const f = lib.byName.get(i.name); return t + (f ? kcalOf(f, i.qty) : 0) }, 0)
+// Mirrors inferMeal() on the server: the clock decides for today only.
+const slotNow = () => {
+  if (logDate !== isoToday()) return null
+  const h = new Date().getHours()
+  return h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 22 ? 'dinner' : 'snack'
+}
+
+const wordsOf = (s) => String(s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean)
+// Every word typed must start a word of the name, in any order, so "boiled
+// egg" finds "egg boiled". Three or more letters may also sit inside a word.
+function matchScore(name, qw) {
+  const nw = wordsOf(name)
+  let s = 0
+  for (const w of qw) {
+    const i = nw.findIndex((x) => x.startsWith(w))
+    if (i >= 0) s += (i === 0 ? 3 : 2) + (nw[i] === w ? 1 : 0)
+    else if (w.length >= 3 && nw.some((x) => x.includes(w))) s += 1
+    else return -1
+  }
+  return s
+}
+// Best match first; among equals, what you log most.
+function search(text, { meals = true, limit = 6 } = {}) {
+  const qw = wordsOf(text)
+  if (!lib || !qw.length) return []
+  const hits = []
+  if (meals) for (const m of lib.meals) { const s = matchScore(m.name, qw); if (s >= 0) hits.push({ kind: 'meal', item: m, s: s + 0.5, uses: 1e9 }) }
+  for (const f of lib.foods) { const s = matchScore(f.name, qw); if (s >= 0) hits.push({ kind: 'food', item: f, s, uses: f.uses ?? 0 }) }
+  return hits.sort((a, b) => b.s - a.s || b.uses - a.uses || a.item.name.length - b.item.name.length).slice(0, limit)
+}
+
+// "lunch: 200g rice, gre" -> the meal word, the text before the part being
+// typed, and that part: here no quantity and "gre".
+function parseSay(text) {
+  let t = text, meal = null, prefix = ''
+  const mm = t.match(/^\s*(breakfast|lunch|dinner|snack)\s*:\s*/i)
+  if (mm) { meal = mm[1].toLowerCase(); prefix = mm[0]; t = t.slice(mm[0].length) }
+  const seg = t.split(/,|\+|\band\b/i).at(-1)
+  const head = t.slice(0, t.length - seg.length)
+  let q = seg.trim(), qty = null, weight = false
+  const m = q.match(/^(\d+(?:\.\d+)?)\s*(g|gm|gms|grams?|ml)?\b\s*(.*)$/i)
+  if (m) { qty = Number(m[1]); weight = Boolean(m[2]); q = m[3].trim() }
+  return { meal, prefix, head, q, qty, weight }
+}
+// A typed amount wins when it fits how the food is stored; otherwise your
+// usual. The suggestion shows the amount, so a wrong guess is visible.
+// A bare number is a count when small ("2 egg") and grams when large
+// ("150 apple" is not 150 apples).
+function qtyFor(f, p) {
+  const byWeight = basisOf(f.unit) === 100
+  if (p.qty > 0) {
+    const grams = p.weight || p.qty > 12
+    if (grams && byWeight) return p.qty
+    if (grams && f.grams_per_unit > 0) return r2(p.qty / f.grams_per_unit)
+    if (!grams && !byWeight) return p.qty
+  }
+  return usualQty(f)
+}
+
+const BOWL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7.5c0-1.6 1.2-1.9 1.2-3.5M12 7.5c0-1.6 1.2-1.9 1.2-3.5M16 7.5c0-1.6 1.2-1.9 1.2-3.5"/></svg>'
+const PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>'
+const items_ = (n) => `${n} food${n === 1 ? '' : 's'}`
+function sgRow(s, i) {
+  if (s.kind === 'meal') {
+    const m = s.item
+    return `<button class="sg meal" data-i="${i}"><span class="si">${BOWL}</span>
+      <span class="st"><b>${esc(cap(m.name))}</b><small>saved meal · ${items_(m.items.length)}${m.slot ? ' · ' + m.slot : ''}</small></span>
+      <span class="sk">${fmt(mealKcal(m))}<small>kcal</small></span></button>`
+  }
+  const f = s.item, q = s.qty ?? usualQty(f)
+  return `<button class="sg" data-i="${i}"><span class="si">${esc(f.name.charAt(0).toUpperCase())}</span>
+    <span class="st"><b>${esc(cap(f.name))}</b><small>${esc(qtyText(q, f.unit))}${q === f.usual_qty ? ' · your usual' : ''}</small></span>
+    <span class="sk">${fmt(kcalOf(f, q))}<small>kcal</small></span></button>`
+}
+const chip = (s, i) => s.kind === 'meal'
+  ? `<button class="chip meal" data-i="${i}">${BOWL}${esc(cap(s.item.name))}<small>${fmt(mealKcal(s.item))} kcal</small></button>`
+  : `<button class="chip" data-i="${i}">${esc(cap(s.item.name))}<small>${esc(qtyText(s.qty, s.item.unit))}</small></button>`
+
+// Before you type: saved meals for this meal, then the foods you most often
+// have at this meal, topped up with your most logged overall.
+function usualFor(slot) {
+  const meals = lib.meals.filter((m) => !slot || !m.slot || m.slot === slot).map((m) => ({ kind: 'meal', item: m }))
+  const used = lib.foods.filter((f) => f.uses > 0)
+  const atSlot = slot ? used.filter((f) => (f.slots?.[slot] ?? 0) >= 2).sort((a, b) => b.slots[slot] - a.slots[slot] || b.uses - a.uses) : []
+  const overall = [...used].sort((a, b) => b.uses - a.uses).filter((f) => !atSlot.includes(f))
+  const foods = [...atSlot, ...overall.slice(0, Math.max(0, 6 - atSlot.length))]
+  return [...meals, ...foods.map((f) => ({ kind: 'food', item: f, qty: usualQty(f) }))].slice(0, 10)
+}
+
+const sugg = $('sugg')
+let sgList = [], sgOn = -1
+// The usual list waits for you to tap or type in the box. On a laptop the
+// box takes focus on load, and a panel opening by itself covers the day.
+let sgArmed = false
+function hideSugg() { sugg.hidden = true; sgList = []; sgOn = -1 }
+function paintSugg() {
+  const say = $('say')
+  if (document.activeElement !== say || !lib || (!lib.foods.length && !lib.meals.length)) return hideSugg()
+  const p = parseSay(say.value)
+  sgOn = -1
+  if (!p.head.trim() && !p.q && p.qty == null) {
+    if (!sgArmed) return hideSugg()
+    const slot = p.meal ?? slotNow()
+    sgList = usualFor(slot)
+    if (!sgList.length) return hideSugg()
+    sugg.innerHTML = `<div class="sghd"><span>${slot ? `usual for ${slot}` : 'your usual'}</span><button data-all>all meals &amp; foods</button></div>
+      <div class="chips">${sgList.map(chip).join('')}</div>`
+  } else {
+    sgList = search(p.q).map((s) => (s.kind === 'food' ? { ...s, qty: qtyFor(s.item, p) } : s))
+    if (!sgList.length) return hideSugg()
+    sugg.innerHTML = sgList.map(sgRow).join('') + '<div class="sgft">Not here? Press send and the agent will work it out.</div>'
+  }
+  sugg.hidden = false
+}
+function choose(i) {
+  const s = sgList[i]
+  if (!s) return
+  const say = $('say'), p = parseSay(say.value)
+  const rest = p.head.replace(/(,|\+|\band)\s*$/i, '').trim()
+  say.value = rest ? p.prefix + rest : ''
+  if (s.kind === 'meal') {
+    logSavedMeal(s.item, p.meal)
+    say.blur()   // a whole meal is on the card now: get the keyboard out of the way
+  } else {
+    pick([rowFor(s.item, s.qty ?? usualQty(s.item))], { meal: p.meal })
+    paintSugg() // stay open, so the next food is one more tap
+  }
+}
+// Tapping the list must not take focus from the input, or the keyboard drops
+// and the list vanishes under the finger.
+sugg.addEventListener('pointerdown', (e) => e.preventDefault())
+sugg.addEventListener('click', (e) => {
+  if (e.target.closest('[data-all]')) { $('say').blur(); return libSheet() }
+  const b = e.target.closest('[data-i]')
+  if (b) choose(Number(b.dataset.i))
+})
+
+function pick(rows, { meal = null, title = null, mealId = null, fresh = false } = {}) {
+  if (!rows.length) return
+  if (tab !== 'log') switchTab('log')
+  view.querySelector('.intro')?.remove()
+  if (!fresh && draft?.open && draft.date === logDate) return draft.addRows(rows)
+  proposalCard({ date: logDate, meal: meal ?? slotNow(), rows }, { picked: true, title, mealId })
+}
+// A saved meal opens its own card, with every food at its saved amount.
+// Changing them there changes that day only.
+function logSavedMeal(m, mealWord = null) {
+  const rows = [], gone = []
+  for (const it of m.items) {
+    const f = lib.byName.get(it.name)
+    f ? rows.push(rowFor(f, it.qty)) : gone.push(it.name)
+  }
+  if (gone.length) bubble('tools', `left out ${gone.join(', ')} - no longer in your foods`)
+  pick(rows, { meal: mealWord ?? m.slot ?? slotNow(), title: m.name, mealId: m.id, fresh: true })
+}
+
+/* ---------- the sheet: saved meals, your foods, the meal builder ---------- */
+// One sheet whose contents swap (list <-> builder), so it holds one history
+// entry: closing a sheet calls history.back(), and that popstate arrives
+// late enough to close a second sheet opened straight after it.
+let sheet = null
+function openSheet(label) {
+  if (sheet) { sheet.box.setAttribute('aria-label', label); return sheet }
+  if (closeSheet) return null   // settings are open
+  const scrim = document.createElement('div')
+  scrim.className = 'scrim'
+  scrim.innerHTML = '<div class="sheet tall" role="dialog" aria-modal="true"></div>'
+  const box = scrim.firstChild
+  box.setAttribute('aria-label', label)
+  document.body.appendChild(scrim)
+  window.history.pushState({ sheet: 1 }, '')
+  let popped = false
+  const onPop = () => { popped = true; close() }
+  const onKey = (e) => { if (e.key === 'Escape') close() }
+  const close = () => {
+    if (sheet?.box !== box) return
+    sheet = null; closeSheet = null
+    removeEventListener('popstate', onPop)
+    removeEventListener('keydown', onKey)
+    scrim.remove()
+    if (!popped) window.history.back()
+  }
+  addEventListener('popstate', onPop)
+  addEventListener('keydown', onKey)
+  scrim.addEventListener('click', (e) => { if (e.target === scrim) close() })
+  sheet = { box, close }
+  closeSheet = close
+  return sheet
+}
+
+async function libSheet(which = 'meals') {
+  const sh = openSheet('Saved meals and your foods')
+  if (!sh) return
+  sh.box.innerHTML = '<div class="grab"></div><p class="note mid">loading your foods…</p>'
+  try { await loadLib() } catch (e) {
+    sh.box.innerHTML = `<div class="grab"></div><p class="note mid">Could not load your foods: ${esc(e.message)}</p><button class="srow quiet">close</button>`
+    sh.box.querySelector('.srow').onclick = sh.close
+    return
+  }
+  if (sheet !== sh) return
+  sh.box.innerHTML = `<div class="grab"></div>
+    <div class="seg"><button data-t="meals">Saved meals</button><button data-t="foods">My foods</button></div>
+    <div class="scroll"></div>
+    <button class="srow quiet" data-close>done</button>`
+  const body = sh.box.querySelector('.scroll')
+  sh.box.querySelector('[data-close]').onclick = sh.close
+  sh.box.querySelectorAll('.seg button').forEach((b) => (b.onclick = () => show(b.dataset.t)))
+
+  const show = (t) => {
+    which = t
+    sh.box.querySelectorAll('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.t === t))
+    t === 'meals' ? meals() : foods()
+  }
+  const meals = () => {
+    body.innerHTML = `<button class="srow make" data-make>${PLUS}Make a meal</button>` + (lib.meals.length
+      ? lib.meals.map((m, i) => `<div class="mrow">${sgRow({ kind: 'meal', item: m }, i)}<button class="medit" data-edit="${i}" aria-label="edit ${esc(m.name)}">${PENCIL}</button></div>`).join('')
+      : `<p class="note mid">Put together the foods you eat as one meal, like your oatmeal bowl, and log them all with one tap. You can still change amounts on the day.</p>`)
+    body.querySelector('[data-make]').onclick = () => mealBuilder(null, null, () => libSheet('meals'))
+    body.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => mealBuilder(lib.meals[Number(b.dataset.edit)], null, () => libSheet('meals'))))
+    body.querySelectorAll('.sg[data-i]').forEach((b) => (b.onclick = () => { sh.close(); logSavedMeal(lib.meals[Number(b.dataset.i)]) }))
+  }
+  const foods = () => {
+    body.innerHTML = `<input class="search" placeholder="Search your ${lib.foods.length} foods" autocomplete="off"><div class="flist"></div>`
+    const input = body.querySelector('.search'), list = body.querySelector('.flist')
+    let shown = []
+    const paintList = () => {
+      shown = input.value.trim() ? search(input.value, { meals: false, limit: 80 })
+        : [...lib.foods].sort((a, b) => (b.uses ?? 0) - (a.uses ?? 0) || a.name.localeCompare(b.name)).map((f) => ({ kind: 'food', item: f }))
+      list.innerHTML = shown.length ? shown.map(sgRow).join('')
+        : '<p class="note mid">No food by that name yet. Close this and describe it in the chat - the agent will add it.</p>'
+    }
+    input.oninput = paintList
+    // Stays open so several foods can go onto the card; each one is ticked.
+    list.onclick = (e) => {
+      const b = e.target.closest('[data-i]')
+      if (!b || b.classList.contains('added')) return
+      const f = shown[Number(b.dataset.i)].item
+      pick([rowFor(f, usualQty(f))])
+      b.classList.add('added')
+      b.querySelector('.sk').textContent = 'added ✓'
+    }
+    paintList()
+  }
+  show(which)
+}
+
+// meal: the saved meal being edited (null for a new one). start: what to fill
+// it with instead ({name, slot, items, note}). back: where cancel and save
+// return to - the list it was opened from - else the sheet closes.
+async function mealBuilder(meal = null, start = null, back = null) {
+  try { await loadLib() } catch { return bubble('err', 'Could not load your foods. Try again.') }
+  const sh = openSheet(meal ? 'Edit meal' : 'Make a meal')
+  if (!sh) return
+  const gone = []
+  const items = (start?.items ?? meal?.items ?? []).filter((i) => lib.byName.has(i.name) || (gone.push(i.name), false)).map((i) => ({ name: i.name, qty: i.qty }))
+  let slot = start?.slot ?? meal?.slot ?? null
+  const notes = [start?.note, gone.length ? `Left out ${gone.join(', ')}: no longer in your foods.` : ''].filter(Boolean)
+  sh.box.innerHTML = `<div class="grab"></div>
+    <h3>${meal ? 'Edit meal' : 'Make a meal'}</h3>
+    <div class="scroll">
+      ${notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}
+      <div class="field"><label for="mb_name">Name</label><input id="mb_name" maxlength="60" placeholder="e.g. Oatmeal bowl" autocomplete="off"></div>
+      <div class="field"><label>Usually for <span class="opt">· optional</span></label>
+        <div class="mealpick" id="mb_slot">${['breakfast', 'lunch', 'dinner', 'snack'].map((m) => `<button data-m="${m}">${cap(m)}</button>`).join('')}</div></div>
+      <div class="lbl">Foods in it</div>
+      <div id="mb_items"></div>
+      <input class="search" id="mb_q" placeholder="Add a food from your list" autocomplete="off" style="margin-top:10px">
+      <div id="mb_res"></div>
+      <p class="note">Only foods you have logged before. For a new one, describe it in the chat once and it will show up here.</p>
+    </div>
+    <div class="mb-tot" id="mb_tot"></div>
+    <p class="err" id="mb_err" hidden></p>
+    <div class="acts">${meal ? '<button class="b danger" id="mb_del">delete</button>' : ''}<button class="b" id="mb_cancel">cancel</button><button class="b go" id="mb_save">save meal</button></div>`
+  const $s = (id) => sh.box.querySelector('#' + id)
+  const nameIn = $s('mb_name'), err = $s('mb_err')
+  nameIn.value = cap(start?.name ?? meal?.name ?? '')
+  const done = () => (back ? back() : sh.close())
+
+  const paintSlot = () => sh.box.querySelectorAll('#mb_slot button').forEach((b) => b.classList.toggle('on', b.dataset.m === slot))
+  sh.box.querySelectorAll('#mb_slot button').forEach((b) => (b.onclick = () => { slot = slot === b.dataset.m ? null : b.dataset.m; paintSlot() }))
+  paintSlot()
+
+  const paintTot = () => {
+    const sum = sumMacros(items.filter((it) => it.qty > 0).map((it) => rowFor(lib.byName.get(it.name), it.qty)))
+    $s('mb_tot').innerHTML = `<span class="gk">${fmt(sum.kcal)}<small>kcal</small></span>${macroChips(sum, true)}`
+  }
+  const paintItems = () => {
+    const wrap = $s('mb_items')
+    wrap.innerHTML = items.length ? items.map((it, i) => {
+      const f = lib.byName.get(it.name)
+      return `<div class="mbi" data-i="${i}"><span class="n">${esc(cap(it.name))}</span>
+        <input type="number" inputmode="decimal" min="0" step="${basisOf(f.unit) === 100 ? 5 : 0.5}" value="${it.qty}" aria-label="amount of ${esc(it.name)}">
+        <span class="u">${esc(f.unit)}</span><span class="k">${fmt(kcalOf(f, it.qty))}</span>
+        <button class="x" aria-label="remove ${esc(it.name)}">×</button></div>`
+    }).join('') : '<p class="note">Nothing in it yet. Search below to add the first food.</p>'
+    wrap.querySelectorAll('.mbi').forEach((row) => {
+      const it = items[Number(row.dataset.i)], f = lib.byName.get(it.name)
+      // Typing updates in place, so the field keeps focus.
+      row.querySelector('input').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value)
+        it.qty = Number.isFinite(v) && v > 0 ? v : 0
+        row.querySelector('.k').textContent = fmt(kcalOf(f, it.qty))
+        paintTot()
+      })
+      row.querySelector('.x').onclick = () => { items.splice(Number(row.dataset.i), 1); paintItems() }
+    })
+    paintTot()
+  }
+  let res = []
+  const paintRes = () => {
+    const q = $s('mb_q').value
+    res = q.trim() ? search(q, { meals: false, limit: 6 }) : []
+    $s('mb_res').innerHTML = res.map(sgRow).join('')
+  }
+  $s('mb_q').oninput = paintRes
+  $s('mb_res').onclick = (e) => {
+    const b = e.target.closest('[data-i]')
+    if (!b) return
+    const f = res[Number(b.dataset.i)].item
+    if (!items.some((it) => it.name === f.name)) items.push({ name: f.name, qty: usualQty(f) })
+    $s('mb_q').value = ''
+    paintRes(); paintItems()
+    $s('mb_q').focus()
+  }
+  paintItems()
+
+  const lock = (on) => sh.box.querySelectorAll('.acts button').forEach((b) => (b.disabled = on))
+  const fail = (msg) => { err.textContent = msg; err.hidden = false; lock(false) }
+  $s('mb_cancel').onclick = done
+  $s('mb_save').onclick = async () => {
+    err.hidden = true
+    const name = nameIn.value.trim()
+    const clean = items.filter((it) => it.qty > 0)
+    if (!name) { nameIn.focus(); return fail('Give the meal a name.') }
+    if (!clean.length) return fail('Add at least one food.')
+    lock(true)
+    let out
+    try { out = await api('/api/foods?kind=meals', { method: 'POST', body: JSON.stringify({ id: meal?.id ?? null, name, slot, items: clean }) }) }
+    catch { return fail('Could not reach the server. Try again.') }
+    if (!out.saved) return fail(out.error || 'Could not save the meal.')
+    await loadLib(true).catch(() => {})
+    bubble('tools ok', `${meal ? 'updated' : 'saved'} meal · ${cap(out.saved.name)} · ${items_(out.saved.items.length)}`)
+    done()
+  }
+  $s('mb_del')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget
+    // Two taps rather than a browser confirm(), which is easy to miss on a phone.
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed'); b.textContent = 'tap to confirm'
+      setTimeout(() => { b.classList.remove('armed'); b.textContent = 'delete' }, 3000)
+      return
+    }
+    lock(true)
+    let out
+    try { out = await api(`/api/foods?kind=meals&id=${meal.id}`, { method: 'DELETE' }) }
+    catch { return fail('Could not reach the server. Try again.') }
+    if (out.error) return fail(out.error)
+    await loadLib(true).catch(() => {})
+    bubble('tools', `deleted meal · ${cap(meal.name)}`)
+    done()
+  })
+  if (!nameIn.value) nameIn.focus()
 }
 
 async function send() {
   const text = $('say').value.trim()
   if (!text) return
   $('say').value = ''
+  hideSugg()
   if (tab !== 'log') switchTab('log')
   view.querySelector('.intro')?.remove()
   bubble('msg me', text)
@@ -1743,12 +2316,30 @@ async function boot() {
   if (me.signedIn && me.user.plan === 'byok' && !me.user.hasKey) return planScreen(me.user)
   accountButton()
   setDay(logDate)
+  loadLib().catch(() => {})   // so the first suggestion is instant
 }
 
 $('send').onclick = send
+$('lib').onclick = () => libSheet()
 // addEventListener, never onkeydown = (e) => cond && fn(): a false return value
 // calls preventDefault and silently swallows every keystroke.
-$('say').addEventListener('keydown', (e) => { if (e.key === 'Enter') send() })
+// Enter still sends to the agent; it picks a suggestion only after the arrow
+// keys have highlighted one.
+$('say').addEventListener('keydown', (e) => {
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !sugg.hidden && sgList.length) {
+    e.preventDefault()
+    sgOn = e.key === 'ArrowDown' ? Math.min(sgList.length - 1, sgOn + 1) : Math.max(-1, sgOn - 1)
+    sugg.querySelectorAll('[data-i]').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === sgOn))
+    sugg.querySelector('.on')?.scrollIntoView({ block: 'nearest' })
+  } else if (e.key === 'Escape') hideSugg()
+  else if (e.key === 'Enter') {
+    if (sgOn >= 0) { e.preventDefault(); choose(sgOn) } else send()
+  }
+})
+$('say').addEventListener('input', () => { sgArmed = true; paintSugg() })
+$('say').addEventListener('click', () => { sgArmed = true; paintSugg() })
+$('say').addEventListener('focus', () => { paintSugg(); loadLib().then(paintSugg).catch(() => {}) })
+$('say').addEventListener('blur', () => { sgArmed = false; hideSugg() })
 boot()
 if (!matchMedia('(pointer:coarse)').matches) $('say').focus()
 
