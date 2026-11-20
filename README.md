@@ -1,14 +1,17 @@
 # calorie counter
 
 A food and weight tracker you talk to. You type "2 chapati and dal", it works
-out what that is, shows you the numbers, and you confirm them.
+out what that is, shows you the numbers, and you confirm them. Food you have
+eaten before does not need the conversation: it comes up as you type, and a
+meal you eat often is one tap.
 
-Live: https://calorie-counter-oit1.onrender.com
+Live: https://calorie-counter-topaz.vercel.app
 
 The point of the project is the middle part. It is a real tool-calling loop,
 not one prompt and one answer: the model gets five tools, and its own output
 decides whether the loop runs again. Everything else is built around keeping
-the numbers that come out of it honest.
+the numbers that come out of it honest, and around not asking the model at
+all when the answer is already in your own table.
 
 Node 20+, one npm dependency (`pg`). No framework, no bundler, no build step.
 
@@ -57,9 +60,47 @@ The five tools:
 | `log_meal` | proposes a meal. Cannot write |
 | `query_history` | "how much protein did I average last week" |
 
-A typical first-time food is two calls and about ten seconds. A food you have
-eaten before is one call and under a second, because it never reaches the
-model's estimate at all.
+A typical first-time food is two calls and about ten seconds. Through the
+chat, a food you have eaten before is one call and under a second, because it
+never reaches the model's estimate at all. Through the picker below, it is no
+call.
+
+## food you have eaten before skips the agent
+
+The agent earns its keep on food it has never seen. Most logging is not that:
+in three weeks of the owner's log, three entries in four were foods logged
+before, and every one of them still waited on a rate-limited free model.
+So there are three ways in that never call it:
+
+1. **As you type.** Your own foods and saved meals come up, ranked by how
+   often you log them, at the amount you usually have ("150 g · your usual").
+   Words match in any order, so "boiled egg" finds "egg boiled". A number typed
+   first is used ("200g ri" offers 200 g of rice); a large bare number means
+   grams, because "150 apple" is not 150 apples. Tap one and it goes on the
+   review card; tap another and it joins the same card.
+2. **Before you type.** Tapping the box shows your usual foods for this meal,
+   from the last 90 days: what you have at breakfast, at breakfast.
+3. **Typed in full and sent.** "200g rice and 2 egg boiled" is parsed by
+   `src/quicklog.js` against your table with no model. It is deliberately
+   timid: if any part does not resolve to a known food with a clear quantity,
+   it gives up and the agent runs.
+
+**Saved meals** are a named set of your foods: an oatmeal bowl is yoghurt,
+oats, whey, cocoa, banana and honey. One tap puts the whole meal on the review
+card at its saved amounts. Changing an amount there changes that day only;
+the saved meal stays as it is. A meal can be made from scratch, from a meal
+you already logged ("save this breakfast as a meal"), or from a review card.
+
+A saved meal stores names and quantities and nothing else,
+`[{"name": "oats", "qty": 30}, ...]`. Every number is read from the food table
+when it is used, so correcting a food corrects every meal that holds it.
+Logging writes ordinary log rows that do not point back at the meal, so
+deleting a meal never touches a day you already logged.
+
+| | | |
+|---|---|---|
+| ![](docs/screenshots/06-suggest.png) | ![](docs/screenshots/07-saved-meal.png) | ![](docs/screenshots/08-make-meal.png) |
+| Your foods and saved meals as you type, at your usual amount | A saved meal on the review card. Edits are for that day only | Making a meal from foods already in your table |
 
 ## the rules that keep the numbers honest
 
@@ -86,6 +127,11 @@ the obvious version was wrong first.
    numbers they were logged with, because that is what you actually ate
    against at the time.
 
+6. **The picker is a shortcut, not a second source of truth.** It builds the
+   review card in the browser from your table so it appears instantly, but
+   commit still recomputes every number on the server, exactly as it does for
+   the agent's proposals.
+
 ## where a number comes from, in order
 
 1. **Your own table.** Foods you confirmed or corrected. Always checked first.
@@ -104,18 +150,21 @@ Rebuild the library with `node src/usda-extract.js <csv dirs>` then
     src/agent.js     the loop. The model's output decides if it repeats
     src/llm.js       the only file that names a provider. Swap it to change model
     src/tools.js     the five tools, plus proposal and commit
+    src/quicklog.js  parses "200g rice and 2 eggs" against your table, no model
+    src/usage.js     how often you log each food, your usual amount, which meal
     src/store.js     JSON files locally, Postgres in production. One interface
     src/auth.js      Google OAuth, signed session cookies, key encryption
     src/insights.js  the one place that is not a loop (see below)
     server.js        one server, same code locally and in production
-    api/             one file per route: chat, commit, day, range, body, ...
+    api/             one file per route: chat, commit, day, range, body, foods, ...
     public/          installable PWA, a single HTML file, no build step
     cli.js           terminal front end over the same agent
-    db/              Postgres schema and migrations (npm run db:migrate)
+    db/              Postgres schema and migrations, 001-006 (npm run db:migrate)
 
 ### four screens
 
-**Log** talks to the agent and shows today. **Trends** is calories per day
+**Log** shows today as one card per meal, and is where food goes in: pick
+from your foods and saved meals, or tell the agent. **Trends** is calories per day
 with the rolling average. **Body** is weight, a 7-day trend line and progress
 against targets. **Insights** reads the whole log and says what to change.
 
@@ -144,12 +193,18 @@ Without Google credentials configured the app runs single-user behind
 
 ## notes from running it in production
 
-Three people use this daily, two of them in India, and most of the recent
-commits come from that rather than from new features.
+A few people use this daily, and most of the recent commits come from that
+rather than from new features.
 
-- **A free Render instance sleeps after 15 minutes.** The first open takes
-  30 to 60 seconds. Nothing in the app can fix that; a cron ping on
-  `/api/health` moves the cost to the ping.
+- **A free Render instance sleeps after 15 minutes.** The first open took
+  30 to 60 seconds, and one day the instance stopped waking at all. It now
+  runs on Vercel's serverless functions in Singapore, beside the database.
+- **Vercel's Hobby plan deploys at most 12 functions**, and `api/` has exactly
+  12. New endpoints are query modes on an existing file
+  (`/api/foods?stats=1`, `/api/foods?kind=meals`) rather than new files.
+- **A second tap logged the same meal twice.** The log button now stays locked
+  for the whole request, and if a request dies without an answer the card says
+  it may have saved instead of inviting a blind retry.
 - **Mobile carriers drop connections they consider idle**, sometimes inside a
   minute, and a food the table has never seen leaves the request silent for
   10 to 30 seconds while the agent works. `/api/chat` answers with headers
@@ -169,6 +224,14 @@ commits come from that rather than from new features.
 `DEPLOY.md`. It is Render plus any Postgres; `render.yaml` sets the region,
 health check and environment variables. Roughly 30 minutes, most of it in
 Google Cloud Console setting up OAuth.
+
+It also runs on Vercel, which is where the live version is. `vercel.json` sets
+the Singapore region, serves `public/` and gives the chat route five minutes.
+Three things differ from Render: pick the "Other" framework preset (the Node
+preset tries to run `server.js` as a server), set the time zone as `APP_TZ`
+because Vercel reserves `TZ`, and on Supabase use the transaction pooler on
+port 6543. Run `npm run db:migrate` against the database before pushing code
+that needs a new table.
 
 ## state
 
