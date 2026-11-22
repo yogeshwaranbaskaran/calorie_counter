@@ -1,7 +1,7 @@
 // What the agent can DO. Note what is NOT here: there is no "estimate calories"
 // tool. Estimating is thinking, and the model already thinks. Tools exist only
 // for what it CANNOT do - read the table, write the table.
-import { getFood, getFoods, putFood, appendLog, getLog, searchLibrary, normalize, localDate } from './store.js'
+import { getFood, getFoods, putFood, appendLog, getLog, searchLibrary, normalize, localDate, localHour } from './store.js'
 
 const S = 'STRING'
 const N = 'NUMBER'
@@ -202,18 +202,18 @@ const MEALS = ['breakfast', 'lunch', 'dinner', 'snack']
 
 // When the model gives no meal and the entry is for today, the clock decides.
 // For a backfilled day the clock means nothing, so it stays unset.
-export function inferMeal(meal, day) {
+export function inferMeal(meal, day, tz) {
   if (MEALS.includes(meal)) return meal
-  if (day !== localDate()) return null
-  const h = new Date().getHours()
+  if (day !== localDate(undefined, tz)) return null
+  const h = localHour(undefined, tz)
   return h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 22 ? 'dinner' : 'snack'
 }
 
-export async function buildProposal(userId, { date, meal, items = [] }, fallbackDate) {
+export async function buildProposal(userId, { date, meal, items = [] }, fallbackDate, tz) {
   // Precedence: a date the model worked out from the sentence ("yesterday"),
   // then the day the user has selected in the UI, then today.
-  const day = date || fallbackDate || localDate()
-  const slot = inferMeal(meal, day)
+  const day = date || fallbackDate || localDate(undefined, tz)
+  const slot = inferMeal(meal, day, tz)
   const rows = []
   for (const item of items) {
     const food = await getFood(userId, item.name)
@@ -264,11 +264,11 @@ export async function applyCorrections(userId, items = []) {
   return corrected
 }
 
-export async function commitProposal(userId, { date, meal, items }) {
+export async function commitProposal(userId, { date, meal, items }, tz) {
   const corrected = await applyCorrections(userId, items)
   // Rebuilt AFTER the corrections land, so totals reflect the edits and are
   // still computed here rather than trusted from the client.
-  const proposal = await buildProposal(userId, { date, meal, items })
+  const proposal = await buildProposal(userId, { date, meal, items }, undefined, tz)
   if (proposal.error) return proposal
   await appendLog(userId, proposal.rows)
   return { written: true, corrected, ...proposal }
@@ -276,7 +276,7 @@ export async function commitProposal(userId, { date, meal, items }) {
 
 // `propose` differs by front end: the CLI asks y/n inline, the web app hands
 // the proposal to the UI and waits for a button. The model cannot tell.
-export function makeTools({ propose, forDate, userId = null }) {
+export function makeTools({ propose, forDate, userId = null, tz }) {
   return {
     async lookup_food({ names = [] }) {
       const all = await getFoods(userId)
@@ -334,7 +334,7 @@ export function makeTools({ propose, forDate, userId = null }) {
     },
 
     async log_meal(args) {
-      const proposal = await buildProposal(userId, args, forDate)
+      const proposal = await buildProposal(userId, args, forDate, tz)
       if (proposal.error) return proposal
       return propose(proposal)
     },

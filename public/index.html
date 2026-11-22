@@ -668,7 +668,10 @@ const forget = () => { cache.days.clear(); cache.range = null; cache.body = null
 let lastTargets = null
 let pickedDay = null
 
-const headers = () => ({ 'content-type': 'application/json', 'x-passcode': pass })
+// x-tz: the server reads "today" and the hour (breakfast or lunch?) in the
+// phone's zone, not its own. One server, users in Japan and India.
+const zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || '' } catch { return '' } })()
+const headers = () => ({ 'content-type': 'application/json', 'x-passcode': pass, ...(zone ? { 'x-tz': zone } : {}) })
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]))
 const cap = (t) => { const x = String(t); return x.charAt(0).toUpperCase() + x.slice(1) }
 const qtyLabel = (qty, unit) => ['g', 'ml'].includes(String(unit).toLowerCase()) ? `${qty}${unit}` : `${qty} ×`

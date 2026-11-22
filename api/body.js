@@ -1,5 +1,5 @@
 import { getWeights, getLog, getTargets, localDate } from '../src/store.js'
-import { send, requireUser } from '../src/http.js'
+import { send, requireUser, zoneOf } from '../src/http.js'
 import { shiftDate } from './range.js'
 
 const round1 = (n) => Math.round(n * 100) / 100
@@ -21,7 +21,7 @@ const KCAL_PER_KG = 7700
 // off UTC, so anything further than that is a wrong clock and gets ignored.
 function userToday(req) {
   const asked = new URL(req.url, 'http://x').searchParams.get('today')
-  const server = localDate()
+  const server = localDate(undefined, zoneOf(req))
   if (!/^\d{4}-\d{2}-\d{2}$/.test(asked ?? '')) return server
   return asked > shiftDate(server, 1) || asked < shiftDate(server, -1) ? server : asked
 }

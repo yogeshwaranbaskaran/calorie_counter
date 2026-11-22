@@ -22,11 +22,6 @@ deliberately left alone.
   competitive, so this buys less than it looks like it would.
 - **Nutrition-label scanning.** Was in the v1 spec, never built. The same
   vision call that reads a label reads a restaurant bill.
-- **Timezone per user.** `src/agent.js` tells the model the *server's* date,
-  and `inferMeal` in `src/tools.js` reads the server's clock hour to guess
-  breakfast from dinner. Both are correct for a server in the user's own
-  timezone and wrong by several hours for anyone else. The server date is
-  pinned in `render.yaml` today, which is a workaround, not a fix.
 
 ## known behaviour, not bugs
 

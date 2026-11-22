@@ -228,7 +228,7 @@ Google Cloud Console setting up OAuth.
 It also runs on Vercel, which is where the live version is. `vercel.json` sets
 the Singapore region, serves `public/` and gives the chat route five minutes.
 Three things differ from Render: pick the "Other" framework preset (the Node
-preset tries to run `server.js` as a server), set the time zone as `APP_TZ`
+preset tries to run `server.js` as a server), set the fallback time zone as `APP_TZ`
 because Vercel reserves `TZ`, and on Supabase use the transaction pooler on
 port 6543. Run `npm run db:migrate` against the database before pushing code
 that needs a new table.

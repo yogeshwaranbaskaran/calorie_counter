@@ -1,6 +1,6 @@
 import { computeRange } from './range.js'
 import { getInsights } from '../src/insights.js'
-import { send, requireUser } from '../src/http.js'
+import { send, requireUser, zoneOf } from '../src/http.js'
 import { keyForUser } from '../src/auth.js'
 
 export default async function handler(req, res) {
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   // user saw "server error" with nothing to act on.
   try {
     const days = new URL(req.url, 'http://x').searchParams.get('days') || 14
-    const range = await computeRange(who.userId, { days })
+    const range = await computeRange(who.userId, { days, tz: zoneOf(req) })
     if (!range.daysLogged) {
       return send(res, 200, { empty: true, message: 'Log a few meals first - there is nothing to read yet.' })
     }

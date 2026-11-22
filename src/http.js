@@ -42,6 +42,15 @@ export async function requireUser(req, res) {
   return { userId: user.id, user }
 }
 
+// The phone's time zone, sent as x-tz on every request. Anything that is not
+// a zone Intl knows is dropped, and the server's own zone is used instead -
+// which is also what an old cached build, sending no header, gets.
+export function zoneOf(req) {
+  const z = req.headers['x-tz']
+  if (typeof z !== 'string' || !z || z.length > 64) return undefined
+  try { new Intl.DateTimeFormat('en-US', { timeZone: z }); return z } catch { return undefined }
+}
+
 export async function readBody(req) {
   if (req.body) return req.body // already parsed by a framework, if any
   const chunks = []

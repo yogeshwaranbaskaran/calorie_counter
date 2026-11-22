@@ -1,6 +1,6 @@
 import { runTurn } from '../src/agent.js'
 import { makeTools } from '../src/tools.js'
-import { send, requireUser, readBody } from '../src/http.js'
+import { send, requireUser, readBody, zoneOf } from '../src/http.js'
 import { keyForUser } from '../src/auth.js'
 import { quickParse } from '../src/quicklog.js'
 import { buildProposal, inferMeal } from '../src/tools.js'
@@ -20,6 +20,7 @@ export default async function handler(req, res) {
 
   const { messages = [], date } = await readBody(req)
   const forDate = /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? date : undefined
+  const tz = zoneOf(req)
 
   // Foods you have eaten before, with a clear quantity, need no model at all -
   // every number is already in your table. The agent still handles anything
@@ -29,7 +30,7 @@ export default async function handler(req, res) {
   if (said) {
     const items = await quickParse(who.userId, said)
     if (items) {
-      const proposal = await buildProposal(who.userId, { items, meal: inferMeal(null, forDate ?? undefined) }, forDate)
+      const proposal = await buildProposal(who.userId, { items, meal: inferMeal(null, forDate ?? undefined, tz) }, forDate, tz)
       if (!proposal.error) {
         return send(res, 200, {
           reply: '', proposal, calls: ['from your food table'], fast: true,
@@ -51,6 +52,7 @@ export default async function handler(req, res) {
   const tools = makeTools({
     userId: who.userId,
     forDate,
+    tz,
     propose: async (proposal) => {
       pending = proposal
       return { status: 'awaiting_user_confirmation', shown_to_user: true }
@@ -82,7 +84,7 @@ export default async function handler(req, res) {
 
   const calls = []
   const run = (msgs) => runTurn({
-    history: msgs, tools, forDate,
+    history: msgs, tools, forDate, tz,
     userId: who.userId,
     apiKey: key,
     onToolCall: (c) => calls.push(c.name),

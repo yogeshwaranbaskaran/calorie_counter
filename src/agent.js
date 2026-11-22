@@ -1,6 +1,6 @@
 import { llm } from './llm.js'
 import { declarations } from './tools.js'
-import { localDate, getFoods } from './store.js'
+import { localDate, localHour, getFoods } from './store.js'
 
 const MAX_STEPS = 8 // a stuck model shouldn't be able to bill you forever
 
@@ -11,14 +11,14 @@ const MAX_STEPS = 8 // a stuck model shouldn't be able to bill you forever
 // the latency of the common case. lookup_food stays for anything not listed.
 const MAX_INLINE_FOODS = 150
 
-export const systemPrompt = async (forDate, userId = null) => {
+export const systemPrompt = async (forDate, userId = null, tz) => {
   const foods = Object.values(await getFoods(userId))
   const known = foods.length && foods.length <= MAX_INLINE_FOODS
     ? `\n\nFoods you already know (per single unit) - use these directly, do NOT look them up:\n` +
       foods.map((f) => `- ${f.name}: 1 ${f.unit} = ${f.grams_per_unit}g, ${f.kcal} kcal, ${f.protein_g}g protein`).join('\n')
     : ''
 
-  const today = localDate()
+  const today = localDate(undefined, tz)
   const backfill = forDate && forDate !== today
     ? `\n\nThe user is BACKFILLING an earlier day: ${forDate}. Log everything to
 that date unless they name a different one. Do not say it is in the past.`
@@ -51,7 +51,7 @@ How to handle a meal the user describes:
    that overwrites it. Use exactly the numbers they gave.
 5. Then call log_meal with the names, quantities and the meal - breakfast,
    lunch, dinner or snack. Take it from the words if they say ("for lunch I
-   had"); otherwise from the time of day: it is currently ${new Date().getHours()}:00.
+   had"); otherwise from the time of day: it is currently ${localHour(undefined, tz)}:00.
 
 Reading quantities correctly matters more than anything else here. A number
 touching a unit is NEVER a count:
@@ -92,10 +92,10 @@ ${known}
 // log_meal parks a proposal the UI already renders the card, so asking the
 // model for a closing sentence costs an entire extra round trip - seconds, and
 // one of about five requests a minute - to say nothing the user needs.
-export async function runTurn({ history, tools, onToolCall, complete = llm, stop, forDate, userId = null, apiKey }) {
+export async function runTurn({ history, tools, onToolCall, complete = llm, stop, forDate, userId = null, apiKey, tz }) {
   for (let step = 0; step < MAX_STEPS; step++) {
     const { text, calls, _raw } = await complete({
-      system: await systemPrompt(forDate, userId),
+      system: await systemPrompt(forDate, userId, tz),
       messages: history,
       tools: declarations,
       thinking: 'low',

@@ -8,7 +8,8 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// localDate() is the server's clock, so the server must run in the user's zone.
+// The server's own zone is only the FALLBACK: each request carries the phone's
+// zone (see zoneOf in http.js), and localDate/localHour read the clock there.
 // Vercel reserves TZ as an env var name, so there it is set as APP_TZ and
 // applied here; Node picks up a TZ change at runtime.
 if (process.env.APP_TZ) process.env.TZ = process.env.APP_TZ
@@ -23,9 +24,23 @@ export const MEALS = ['breakfast', 'lunch', 'dinner', 'snack']
 
 // toISOString() is UTC, which in JST dates anything before 09:00 to yesterday.
 // A food log is entirely calendar-day-bound, so that bug would be constant.
-export function localDate(d = new Date()) {
+// `tz` is the user's IANA zone. Without it, the server's zone is used. One
+// server serves a user in Japan and one in India, 3.5 hours apart, so the
+// server's clock alone put an Indian lunch at 16:30 and called it dinner.
+const partsIn = (d, tz, opts) => Object.fromEntries(
+  new Intl.DateTimeFormat('en-US', { timeZone: tz, ...opts }).formatToParts(d).map((p) => [p.type, p.value]))
+
+export function localDate(d = new Date(), tz) {
+  if (tz) {
+    const p = partsIn(d, tz, { year: 'numeric', month: '2-digit', day: '2-digit' })
+    return `${p.year}-${p.month}-${p.day}`
+  }
   const pad = (n) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+export function localHour(d = new Date(), tz) {
+  return tz ? Number(partsIn(d, tz, { hour: 'numeric', hourCycle: 'h23' }).hour) : d.getHours()
 }
 
 /* ---------------------------------------------------------------- postgres */

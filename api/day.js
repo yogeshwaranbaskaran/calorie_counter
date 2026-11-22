@@ -1,6 +1,6 @@
 import { getLog, getTargets, moveDay, localDate } from '../src/store.js'
 import { totals } from '../src/tools.js'
-import { send, requireUser, readBody } from '../src/http.js'
+import { send, requireUser, readBody, zoneOf } from '../src/http.js'
 
 export default async function handler(req, res) {
   const who = await requireUser(req, res)
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   }
 
   const url = new URL(req.url, 'http://x')
-  const date = url.searchParams.get('date') || localDate()
+  const date = url.searchParams.get('date') || localDate(undefined, zoneOf(req))
   try {
     const [rows, targets] = await Promise.all([getLog(who.userId, date, date), getTargets(who.userId)])
     return send(res, 200, { date, rows, totals: totals(rows), targets })

@@ -1,5 +1,5 @@
 import { getLog, localDate } from '../src/store.js'
-import { send, requireUser } from '../src/http.js'
+import { send, requireUser, zoneOf } from '../src/http.js'
 
 const round = (n) => Math.round(n * 10) / 10
 const KEYS = ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'sugar_g', 'fiber_g']
@@ -16,8 +16,8 @@ export function shiftDate(date, days) {
 // which silently dropped `headers` - a prototype getter on a real
 // IncomingMessage - and threw before any try block could report it. Share the
 // computation, never a faked request.
-export async function computeRange(userId, { to, days, from } = {}) {
-  const end = to || localDate()
+export async function computeRange(userId, { to, days, from, tz } = {}) {
+  const end = to || localDate(undefined, tz)
   const span = Math.min(Number(days || 7), 90)
   const start = from || shiftDate(end, -(span - 1))
 
@@ -68,7 +68,7 @@ export default async function handler(req, res) {
   const q = new URL(req.url, 'http://x').searchParams
   try {
     return send(res, 200, await computeRange(who.userId, {
-      to: q.get('to'), from: q.get('from'), days: q.get('days'),
+      to: q.get('to'), from: q.get('from'), days: q.get('days'), tz: zoneOf(req),
     }))
   } catch (err) {
     return send(res, 500, { error: String(err.message ?? err) })

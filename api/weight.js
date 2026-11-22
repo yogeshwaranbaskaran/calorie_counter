@@ -1,5 +1,5 @@
 import { getWeights, putWeight, updateWeight, deleteWeight, localDate } from '../src/store.js'
-import { send, requireUser, readBody } from '../src/http.js'
+import { send, requireUser, readBody, zoneOf } from '../src/http.js'
 
 export default async function handler(req, res) {
   const who = await requireUser(req, res)
@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     }
     if (req.method === 'POST') {
       const { date, kg } = await readBody(req)
-      const day = /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? date : localDate()
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? date : localDate(undefined, zoneOf(req))
       const n = Number(kg)
       if (!Number.isFinite(n) || n < 20 || n > 400) return send(res, 400, { error: 'weight must be 20-400 kg' })
       const kg2 = Math.round(n * 100) / 100   // the scale reads two decimals; keep them
