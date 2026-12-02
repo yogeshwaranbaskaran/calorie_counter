@@ -1,6 +1,7 @@
 // What the agent can DO. Note what is NOT here: there is no "estimate calories"
 // tool. Estimating is thinking, and the model already thinks. Tools exist only
 // for what it CANNOT do - read the table, write the table.
+import { randomUUID } from 'node:crypto'
 import { getFood, getFoods, putFood, appendLog, getLog, searchLibrary, normalize, localDate, localHour } from './store.js'
 
 const S = 'STRING'
@@ -264,12 +265,20 @@ export async function applyCorrections(userId, items = []) {
   return corrected
 }
 
-export async function commitProposal(userId, { date, meal, items }, tz) {
+// group: { name } when the card came from a saved meal. Its rows share a
+// fresh group id and the meal's name as it is now, so the day shows them as
+// one line; the saved meal itself is never touched from here.
+export async function commitProposal(userId, { date, meal, items, group = null }, tz) {
   const corrected = await applyCorrections(userId, items)
   // Rebuilt AFTER the corrections land, so totals reflect the edits and are
   // still computed here rather than trusted from the client.
   const proposal = await buildProposal(userId, { date, meal, items }, undefined, tz)
   if (proposal.error) return proposal
+  const groupName = normalize(String(group?.name ?? '')).slice(0, 60)
+  if (groupName) {
+    const id = randomUUID()
+    for (const r of proposal.rows) { r.group_id = id; r.group_name = groupName }
+  }
   await appendLog(userId, proposal.rows)
   return { written: true, corrected, ...proposal }
 }

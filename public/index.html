@@ -89,6 +89,10 @@ main > *:nth-child(2){animation-delay:.04s} main > *:nth-child(3){animation-dela
 main > *:nth-child(4){animation-delay:.12s} main > *:nth-child(5){animation-delay:.16s}
 main > *:nth-child(6){animation-delay:.2s}
 @media (prefers-reduced-motion:reduce){ main > *{animation:none} }
+/* A redraw after an edit (redraw()) is not an arrival: no lift, no rings
+   drawing from zero. .still stays on those nodes so a later class change
+   cannot restart their animation. */
+main.calm > *, main > .still, main.calm .fill, main > .still .fill{animation:none}
 
 /* ---------------- cards ---------------- */
 .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; box-shadow:var(--shadow)}
@@ -195,6 +199,23 @@ main > *:nth-child(6){animation-delay:.2s}
   font-size:18px; line-height:1; cursor:pointer; flex:0 0 auto}
 .ent .x:hover{background:var(--raised)}
 .ent .x:active{color:var(--danger)}
+/* A saved meal on the day: one line, its foods folded under it. */
+.grp{border-bottom:1px solid var(--line)}
+.grp:last-child{border-bottom:0}
+.grp .gh{border-bottom:0}
+.gt{flex:1; min-width:0; display:flex; align-items:center; gap:8px; padding:0; border:0; background:none;
+  color:inherit; font:inherit; text-align:left; cursor:pointer}
+.gt .chev{width:22px; height:22px; flex:0 0 auto; border-radius:7px; display:grid; place-items:center;
+  background:rgba(242,179,91,.13); color:#f2b35b; transition:transform .2s var(--ease)}
+.gt .chev svg{width:13px; height:13px}
+.grp.open .gt .chev{transform:rotate(90deg)}
+.gt .nb{cursor:pointer}
+.gb{margin:0 0 8px 11px; padding-left:19px; border-left:2px solid rgba(242,179,91,.28)}
+.gb[hidden]{display:none}
+.gb .ent{padding:7px 0; font-size:14px}
+.gb .ent:last-child{border-bottom:0}
+.gx.armed{width:auto; padding:0 10px; font-size:12.5px; font-weight:650; color:var(--danger); background:rgba(239,125,125,.14)}
+@media (prefers-reduced-motion:reduce){ .gt .chev{transition:none} }
 /* Read-only meal blocks (Trends) */
 .meal{border-top:1px solid var(--line); padding-top:12px; margin-top:12px}
 .meal:first-of-type{border-top:0; padding-top:0; margin-top:4px}
@@ -375,20 +396,26 @@ nav button.on{color:var(--text)}
 nav button.on svg{background:rgba(125,216,143,.15); color:var(--accent)}
 
 /* ---------------- picker: suggestions, usual chips ---------------- */
-footer{position:relative}
+footer{position:relative; flex-wrap:wrap}
 .composer{padding-left:5px}
 #lib{flex:0 0 auto; width:38px; height:38px; border-radius:50%; border:0; padding:0; cursor:pointer;
   background:rgba(125,216,143,.1); color:var(--accent); display:grid; place-items:center}
 #lib svg{width:19px; height:19px}
 #lib:active{background:rgba(125,216,143,.2)}
-#sugg{position:absolute; left:10px; right:10px; bottom:calc(100% + 6px); z-index:40;
+/* In the footer's flow, not floating over the day: it pushes the log up
+   instead of covering it. JS caps it at three rows (fitSugg); the rest
+   scroll, with a fade at the bottom while there is more below. */
+#sugg{flex:1 0 100%; margin:0 0 8px; position:relative;
   background:var(--surface); border:1px solid var(--line2); border-radius:18px; padding:6px;
-  box-shadow:0 18px 40px -18px rgba(0,0,0,.95); max-height:min(50vh, 380px); overflow-y:auto;
+  max-height:min(40vh, 300px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
   animation:pop .16s var(--ease) both}
 #sugg[hidden]{display:none}
+#sugg.more{-webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+  mask-image:linear-gradient(to bottom, #000 calc(100% - 26px), transparent)}
 @keyframes pop{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
 .sghd{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 8px 7px;
-  font-size:11px; color:var(--faint); font-weight:700; letter-spacing:.08em; text-transform:uppercase}
+  font-size:11px; color:var(--faint); font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  position:sticky; top:-6px; z-index:1; background:var(--surface); margin-top:-6px; padding-top:11px}
 .sghd button{background:none; border:0; color:var(--accent); font:inherit; font-size:12.5px; letter-spacing:0;
   text-transform:none; font-weight:600; cursor:pointer; padding:2px 4px}
 .sgft{padding:6px 10px 4px; font-size:12px; color:var(--faint); border-top:1px solid var(--line); margin-top:4px}
@@ -432,6 +459,11 @@ footer{position:relative}
   display:grid; place-items:center; flex:0 0 auto}
 .medit svg{width:16px; height:16px}
 .medit:hover{background:var(--raised); color:var(--text)}
+.fdel:hover{color:var(--danger)}
+.fdel.armed{width:auto; padding:0 12px; color:var(--danger); background:rgba(239,125,125,.14);
+  font-size:13px; font-weight:650; display:flex; align-items:center}
+.mrow.going{opacity:.45; pointer-events:none}
+.sg .st small.warn{color:var(--danger)}
 .srow.make{color:var(--accent); background:rgba(125,216,143,.07); border:1px dashed rgba(125,216,143,.35)}
 .srow.make svg{color:var(--accent)}
 .field .opt{color:var(--faint)}
@@ -663,8 +695,13 @@ let me = null
 let pass = localStorage.getItem('passcode') || ''
 // Days already fetched are kept, so stepping back to one you just looked at
 // is instant. Anything that writes clears the lot.
-const cache = { days: new Map(), range: null, body: null, insights: null, weeks: new Map(), streak: null }
-const forget = () => { cache.days.clear(); cache.range = null; cache.body = null; cache.weeks.clear(); cache.streak = null }
+const cache = { days: new Map(), range: null, body: null, insights: null, weeks: new Map(), staleWeeks: new Map(), streak: null }
+// The week strip keeps showing the old rings until the fresh ones arrive,
+// rather than blanking all seven and refilling them after every edit.
+const forget = () => {
+  for (const [end, slot] of cache.weeks) if (slot.v) cache.staleWeeks.set(end, slot.v)
+  cache.days.clear(); cache.range = null; cache.body = null; cache.weeks.clear(); cache.streak = null
+}
 let lastTargets = null
 let pickedDay = null
 
@@ -847,6 +884,32 @@ function mealGroups(rows) {
 }
 
 // The Log screen: all four meals, always, so an empty one is an invitation.
+// A saved meal logged on the day is one line - its name, how many foods,
+// its total - with the foods folded under it. Each food is still its own
+// entry: tap to change it, x to drop it, for this day only. Folded by
+// default so a whole day fits in one scroll; which ones you opened survives
+// the redraw after an edit, so fixing two foods in a row stays open.
+const openGroups = new Set()
+const GROUP_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>'
+function entsWithGroups(list) {
+  const out = [], seen = new Set()
+  for (const r of list) {
+    if (!r.group_id) { out.push(entRow(r, true)); continue }
+    if (seen.has(r.group_id)) continue
+    seen.add(r.group_id)
+    const items = list.filter((x) => x.group_id === r.group_id), sum = sumMacros(items), open = openGroups.has(r.group_id)
+    out.push(`<div class="grp ${open ? 'open' : ''}" data-g="${esc(r.group_id)}">
+      <div class="ent gh">
+        <button class="gt" aria-expanded="${open}"><span class="chev">${GROUP_CHEV}</span>
+          <span class="nb"><span class="n">${esc(cap(r.group_name))}<em>${items_(items.length)}</em></span>${macroChips(sum)}</span></button>
+        <span class="k">${fmt(sum.kcal)}<small>kcal</small></span>
+        <button class="x gx" aria-label="remove all of ${esc(r.group_name)}">×</button>
+      </div>
+      <div class="gb"${open ? '' : ' hidden'}>${items.map((x) => entRow(x, true)).join('')}</div>
+    </div>`)
+  }
+  return out.join('')
+}
 function mealCards(rows) {
   const groups = byMeal(rows)
   return MEAL_ORDER.filter((m) => m !== null || groups[m]?.length).map((m) => {
@@ -857,7 +920,7 @@ function mealCards(rows) {
         ${list.length ? `<b class="mk">${fmt(sum.kcal)}<small>kcal</small></b>`
                       : `<button class="add" data-m="${m}" aria-label="add ${m}">${PLUS}</button>`}
       </div>
-      ${list.length ? `<div class="ents">${list.map((r) => entRow(r, true)).join('')}</div>` : ''}
+      ${list.length ? `<div class="ents">${entsWithGroups(list)}</div>` : ''}
       ${m && list.length >= 2 ? `<button class="savem" data-m="${m}">save this ${m} as a meal</button>` : ''}
     </section>`
   }).join('')
@@ -1008,12 +1071,36 @@ async function viewLog() {
       const out = await api('/api/day', { method: 'PATCH', body: JSON.stringify({ from: logDate, to }) })
       if (out.moved) { forget(); setDay(to) } else alert(out.error || 'nothing moved')
     }
-    view.querySelectorAll('.mealc .ent').forEach((row) => {
+    view.querySelectorAll('.mealc .grp').forEach((g) => {
+      const id = g.dataset.g, body = g.querySelector('.gb'), t = g.querySelector('.gt')
+      t.onclick = () => {
+        const open = body.hidden
+        body.hidden = !open
+        g.classList.toggle('open', open)
+        t.setAttribute('aria-expanded', open)
+        open ? openGroups.add(id) : openGroups.delete(id)
+      }
+      // The whole meal at once: two taps, like every other delete here.
+      const x = g.querySelector('.gx')
+      x.onclick = async () => {
+        if (!x.classList.contains('armed')) {
+          x.classList.add('armed'); x.textContent = 'remove all'
+          setTimeout(() => { if (x.isConnected) { x.classList.remove('armed'); x.textContent = '×' } }, 3000)
+          return
+        }
+        g.style.opacity = .4
+        let out
+        try { out = await api(`/api/entry?group=${encodeURIComponent(id)}`, { method: 'DELETE' }) } catch { out = null }
+        if (out?.deleted) { openGroups.delete(id); redraw() }
+        else { g.style.opacity = 1; bubble('err', 'Could not remove that meal. Try again.') }
+      }
+    })
+    view.querySelectorAll('.mealc .ent:not(.gh)').forEach((row) => {
       const entry = d.rows.find((r) => String(r.id) === row.dataset.id)
       row.querySelector('.x').onclick = async () => {
         row.style.opacity = .4
         const out = await api(`/api/entry?id=${row.dataset.id}`, { method: 'DELETE' })
-        out.deleted ? (forget(), render()) : (row.style.opacity = 1)
+        out.deleted ? redraw() : (row.style.opacity = 1)
       }
       // Tap the item to fix just this entry - a wrong quantity on one day is
       // not a reason to argue with the agent, and must not change the food.
@@ -1046,7 +1133,8 @@ async function viewLog() {
           const out = await api('/api/entry', { method: 'PATCH',
             body: JSON.stringify({ id: entry.id, qty: parseFloat(q.value), kcal: parseFloat(k.value),
                                    meal, date: ed.querySelector('.dt').value }) })
-          if (out.updated) { forget(); render() } else { ed.querySelectorAll('button').forEach((b) => (b.disabled = false)) }
+          if (out.updated) redraw()
+          else { ed.querySelectorAll('button').forEach((b) => (b.disabled = false)) }
         }
         q.focus(); q.select()
       }
@@ -1214,7 +1302,9 @@ function proposalCard(p, opts = {}) {
     lock(true)
     let out
     try {
-      out = await api('/api/commit', { method: 'POST', body: JSON.stringify({ date: p.date, meal, items }) })
+      // A saved meal's foods are logged as one group, shown as one line on the day.
+      const group = opts.title ? { name: opts.title } : undefined
+      out = await api('/api/commit', { method: 'POST', body: JSON.stringify({ date: p.date, meal, items, group }) })
     } catch {
       // The request may or may not have landed, so say so rather than invite
       // a blind second tap.
@@ -1232,19 +1322,18 @@ function proposalCard(p, opts = {}) {
       history.push({ role: 'user', text: `(I confirmed and logged: ${items.map((i) => `${i.qty} x ${i.name}`).join(', ')}` + (edits.length ? `. Remember: ${edits.join('; ')}` : '') + ')' })
       if (edits.length) bubble('tools ok', `learned · ${edits.join('; ')}`)
       if (opts.picked) unlist()
-      forget()
       loadLib(true).catch(() => {})
-      render()
+      redraw({ stay: false })
     } else {
       lock(false)
       paint()
       bubble('err', out.error || 'could not save')
-      if (out.unsure) { forget(); render() }
+      if (out.unsure) redraw()
     }
   }
   chat.push(box)
   draft = handle
-  if (tab === 'log') { view.appendChild(box); view.scrollTop = view.scrollHeight }
+  if (tab === 'log') { view.appendChild(box); view.scrollTop = view.scrollHeight; followGrowth(box) }
   return handle
 }
 
@@ -1345,6 +1434,7 @@ function qtyFor(f, p) {
 }
 
 const BOWL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7.5c0-1.6 1.2-1.9 1.2-3.5M12 7.5c0-1.6 1.2-1.9 1.2-3.5M16 7.5c0-1.6 1.2-1.9 1.2-3.5"/></svg>'
+const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>'
 const PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>'
 const items_ = (n) => `${n} food${n === 1 ? '' : 's'}`
 function sgRow(s, i) {
@@ -1379,25 +1469,73 @@ let sgList = [], sgOn = -1
 // The usual list waits for you to tap or type in the box. On a laptop the
 // box takes focus on load, and a panel opening by itself covers the day.
 let sgArmed = false
-function hideSugg() { sugg.hidden = true; sgList = []; sgOn = -1 }
+// The list sits in the footer's flow, so opening or closing it changes the
+// log's height. If you were at the bottom of the log (where the card you are
+// building lives), stay there.
+// A new card grows after it lands (its "after logging" preview fills in a
+// beat later), which pushed "log it" below the fold, behind the list. While
+// you were at the bottom when it grew, follow it down.
+function followGrowth(el) {
+  let last = view.scrollHeight
+  const ro = new ResizeObserver(() => {
+    if (!el.isConnected) return ro.disconnect()
+    const grew = view.scrollHeight - last
+    last = view.scrollHeight
+    if (grew > 0 && view.scrollHeight - view.scrollTop - view.clientHeight - grew < 24) view.scrollTop = view.scrollHeight
+  })
+  ro.observe(el)
+}
+function keepLogBottom(change) {
+  const pinned = view.scrollHeight - view.scrollTop - view.clientHeight < 24
+  change()
+  if (pinned) view.scrollTop = view.scrollHeight
+}
+// Three rows (or three lines of chips) show; the rest scroll. A sliver of the
+// fourth peeks out under the fade so it is clear there is more.
+const SG_ROWS = 3, SG_PEEK = 14
+function fitSugg() {
+  sugg.style.maxHeight = ''
+  sugg.scrollTop = 0
+  const els = [...sugg.querySelectorAll('.sg, .chip')]
+  const top = sugg.getBoundingClientRect().top
+  const lines = []
+  for (const el of els) {
+    const r = el.getBoundingClientRect()
+    if (!lines.length || r.top >= lines.at(-1).top + 4) lines.push({ top: r.top, bottom: r.bottom })
+    else lines.at(-1).bottom = Math.max(lines.at(-1).bottom, r.bottom)
+  }
+  if (lines.length > SG_ROWS) sugg.style.maxHeight = `${Math.ceil(lines[SG_ROWS - 1].bottom - top + SG_PEEK)}px`
+  fadeSugg()
+}
+const fadeSugg = () => sugg.classList.toggle('more', sugg.scrollHeight - sugg.scrollTop - sugg.clientHeight > 4)
+sugg.addEventListener('scroll', fadeSugg, { passive: true })
+function hideSugg() {
+  sgList = []; sgOn = -1
+  if (!sugg.hidden) keepLogBottom(() => { sugg.hidden = true })
+}
 function paintSugg() {
   const say = $('say')
   if (document.activeElement !== say || !lib || (!lib.foods.length && !lib.meals.length)) return hideSugg()
   const p = parseSay(say.value)
   sgOn = -1
+  let html
   if (!p.head.trim() && !p.q && p.qty == null) {
     if (!sgArmed) return hideSugg()
     const slot = p.meal ?? slotNow()
     sgList = usualFor(slot)
     if (!sgList.length) return hideSugg()
-    sugg.innerHTML = `<div class="sghd"><span>${slot ? `usual for ${slot}` : 'your usual'}</span><button data-all>all meals &amp; foods</button></div>
+    html = `<div class="sghd"><span>${slot ? `usual for ${slot}` : 'your usual'}</span><button data-all>all meals &amp; foods</button></div>
       <div class="chips">${sgList.map(chip).join('')}</div>`
   } else {
-    sgList = search(p.q).map((s) => (s.kind === 'food' ? { ...s, qty: qtyFor(s.item, p) } : s))
+    sgList = search(p.q, { limit: 12 }).map((s) => (s.kind === 'food' ? { ...s, qty: qtyFor(s.item, p) } : s))
     if (!sgList.length) return hideSugg()
-    sugg.innerHTML = sgList.map(sgRow).join('') + '<div class="sgft">Not here? Press send and the agent will work it out.</div>'
+    html = sgList.map(sgRow).join('') + '<div class="sgft">Not here? Press send and the agent will work it out.</div>'
   }
-  sugg.hidden = false
+  keepLogBottom(() => {
+    sugg.innerHTML = html
+    sugg.hidden = false
+    fitSugg()
+  })
 }
 function choose(i) {
   const s = sgList[i]
@@ -1513,12 +1651,48 @@ async function libSheet(which = 'meals') {
     const paintList = () => {
       shown = input.value.trim() ? search(input.value, { meals: false, limit: 80 })
         : [...lib.foods].sort((a, b) => (b.uses ?? 0) - (a.uses ?? 0) || a.name.localeCompare(b.name)).map((f) => ({ kind: 'food', item: f }))
-      list.innerHTML = shown.length ? shown.map(sgRow).join('')
+      list.innerHTML = shown.length
+        ? shown.map((s, i) => `<div class="mrow">${sgRow(s, i)}<button class="medit fdel" data-del="${i}" aria-label="delete ${esc(s.item.name)}">${TRASH}</button></div>`).join('')
         : '<p class="note mid">No food by that name yet. Close this and describe it in the chat - the agent will add it.</p>'
     }
     input.oninput = paintList
+    // Deleting a food only forgets it for next time: days already logged keep
+    // their own copy of every number. Saved meals that use it skip it when
+    // logged (and say so), so the confirm tap names them first.
+    const delFood = async (b) => {
+      const f = shown[Number(b.dataset.del)]?.item
+      if (!f) return
+      const row = b.closest('.mrow'), sub = row.querySelector('.st small')
+      if (!b.classList.contains('armed')) {
+        const inMeals = lib.meals.filter((m) => m.items.some((it) => it.name === f.name)).map((m) => cap(m.name))
+        const was = sub.textContent
+        b.classList.add('armed'); b.textContent = 'delete'
+        sub.classList.add('warn')
+        sub.textContent = inMeals.length ? `in ${inMeals.join(', ')} · tap delete again` : 'tap delete again to remove it'
+        setTimeout(() => {
+          if (!b.isConnected || row.classList.contains('going')) return
+          b.classList.remove('armed'); b.innerHTML = TRASH
+          sub.classList.remove('warn'); sub.textContent = was
+        }, 3000)
+        return
+      }
+      row.classList.add('going')
+      let out
+      try { out = await api(`/api/foods?name=${encodeURIComponent(f.name)}`, { method: 'DELETE' }) } catch { out = null }
+      if (!out || out.error) {
+        row.classList.remove('going')
+        return bubble('err', `Could not delete ${cap(f.name)}. Try again.`)
+      }
+      lib.foods = lib.foods.filter((x) => x.name !== f.name)
+      lib.byName.delete(f.name)
+      input.placeholder = `Search your ${lib.foods.length} foods`
+      paintList()
+      bubble('tools', `deleted food · ${cap(f.name)}`)
+    }
     // Stays open so several foods can go onto the card; each one is ticked.
     list.onclick = (e) => {
+      const del = e.target.closest('[data-del]')
+      if (del) return delFood(del)
       const b = e.target.closest('[data-i]')
       if (!b || b.classList.contains('added')) return
       const f = shown[Number(b.dataset.i)].item
@@ -1980,6 +2154,21 @@ const RETRY_DELAYS = [3000, 6000, 12000]
 // Shorter than RETRY_DELAYS: the user is sitting there watching a counter, and
 // the request they are retrying already took twenty seconds.
 const CHAT_RETRIES = [2000, 5000]
+// After an edit - remove an item, fix an amount, log a card - the day is
+// fetched and drawn again. That must not feel like a reload: keep your place
+// (you are usually about to make the next edit right there) and skip the
+// entrance animations. stay=false lets the view decide (after logging it
+// shows the "logged" line at the bottom).
+async function redraw({ stay = true } = {}) {
+  const top = view.scrollTop
+  forget()
+  view.classList.add('calm')
+  try { await render() } finally {
+    for (const c of view.children) c.classList.add('still')
+    view.classList.remove('calm')
+    if (stay) view.scrollTop = top
+  }
+}
 async function render(attempt = 0) {
   try { await VIEWS[tab]() }
   catch (e) {
@@ -2033,7 +2222,7 @@ const weekEnd = () => {
   return e > t ? t : e
 }
 function paintWeek() {
-  const end = weekEnd(), data = cache.weeks.get(end)?.v
+  const end = weekEnd(), data = cache.weeks.get(end)?.v ?? cache.staleWeeks.get(end)
   const byDate = Object.fromEntries((data?.days ?? []).map((d) => [d.date, d]))
   const target = lastTargets?.target_kcal || 0
   $('week').innerHTML = Array.from({ length: 7 }, (_, i) => shiftIso(end, i - 6)).map((iso) => {
@@ -2342,7 +2531,29 @@ $('say').addEventListener('keydown', (e) => {
 $('say').addEventListener('input', () => { sgArmed = true; paintSugg() })
 $('say').addEventListener('click', () => { sgArmed = true; paintSugg() })
 $('say').addEventListener('focus', () => { paintSugg(); loadLib().then(paintSugg).catch(() => {}) })
-$('say').addEventListener('blur', () => { sgArmed = false; hideSugg() })
+// The list sits in the footer's flow, so hiding it moves the log. A tap on
+// "log it" blurs the box on mousedown, before the click: hiding right then
+// slid the button out from under the finger and the first tap was lost.
+// So wait for that click to finish (or a moment, if no click comes). A blur
+// with no tap in progress (picking a saved meal, opening the sheet) hides at once.
+let tapping = false
+addEventListener('pointerdown', () => { tapping = true }, true)
+addEventListener('click', () => { tapping = false }, true)
+addEventListener('pointercancel', () => { tapping = false }, true)
+$('say').addEventListener('blur', () => {
+  sgArmed = false
+  if (!tapping) return hideSugg()
+  let done = false
+  const go = () => {
+    if (done) return
+    done = true
+    removeEventListener('click', onClick, true)
+    if (document.activeElement !== $('say')) hideSugg()
+  }
+  const onClick = () => setTimeout(go, 0)
+  addEventListener('click', onClick, true)
+  setTimeout(go, 1000)
+})
 boot()
 if (!matchMedia('(pointer:coarse)').matches) $('say').focus()
 

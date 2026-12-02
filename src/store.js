@@ -185,7 +185,7 @@ export async function getLog(userId, from, to) {
     const all = await readJson('log.json', [])
     return from ? all.filter((r) => r.date >= from && r.date <= to) : all
   }
-  const cols = `id, ${DAY}, meal, name, qty, unit, grams, kcal, protein_g, carbs_g, fat_g, sugar_g, fiber_g`
+  const cols = `id, ${DAY}, meal, name, qty, unit, grams, kcal, protein_g, carbs_g, fat_g, sugar_g, fiber_g, group_id, group_name`
   const rows = from
     ? await q(`select ${cols} from log_entries
                where user_id is not distinct from $1 and date between $2 and $3
@@ -206,9 +206,10 @@ export async function appendLog(userId, entries) {
   }
   for (const e of entries) {
     await q(
-      `insert into log_entries (user_id, date, meal, name, qty, unit, grams, kcal, protein_g, carbs_g, fat_g, sugar_g, fiber_g)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
-      [userId, e.date, e.meal ?? null, e.name, e.qty, e.unit, e.grams, e.kcal, e.protein_g, e.carbs_g, e.fat_g, e.sugar_g, e.fiber_g ?? 0]
+      `insert into log_entries (user_id, date, meal, name, qty, unit, grams, kcal, protein_g, carbs_g, fat_g, sugar_g, fiber_g, group_id, group_name)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+      [userId, e.date, e.meal ?? null, e.name, e.qty, e.unit, e.grams, e.kcal, e.protein_g, e.carbs_g, e.fat_g, e.sugar_g, e.fiber_g ?? 0,
+       e.group_id ?? null, e.group_id ? e.group_name : null]
     )
   }
 }
@@ -246,6 +247,9 @@ export async function updateEntry(userId, id, { qty, kcal, meal, date }) {
   // Meal and date carry no nutrition, so they are set rather than scaled.
   if (MEALS.includes(meal)) next.meal = meal
   if (/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) next.date = date
+  // A food moved to another meal or day is no longer part of the saved meal
+  // it was logged with; it stands on its own there.
+  if (next.meal !== row.meal || next.date !== row.date) { next.group_id = null; next.group_name = null }
 
   if (!remote) {
     const all = await readJson('log.json', [])
@@ -257,10 +261,10 @@ export async function updateEntry(userId, id, { qty, kcal, meal, date }) {
   }
   await q(
     `update log_entries set qty=$3, grams=$4, kcal=$5, protein_g=$6, carbs_g=$7, fat_g=$8, sugar_g=$9,
-       meal=$10, date=$11, fiber_g=$12
+       meal=$10, date=$11, fiber_g=$12, group_id=$13, group_name=$14
      where id=$1 and user_id is not distinct from $2`,
     [id, userId, next.qty, next.grams, next.kcal, next.protein_g, next.carbs_g, next.fat_g, next.sugar_g,
-     next.meal ?? null, next.date, next.fiber_g ?? 0])
+     next.meal ?? null, next.date, next.fiber_g ?? 0, next.group_id ?? null, next.group_id ? next.group_name : null])
   return next
 }
 
@@ -294,6 +298,21 @@ export async function deleteEntry(userId, id) {
     'delete from log_entries where id = $1 and user_id is not distinct from $2 returning id',
     [id, userId])
   return rows.length > 0
+}
+
+// Remove a whole saved meal from a day: every row logged with it.
+export async function deleteGroup(userId, groupId) {
+  if (!remote) {
+    const log = await readJson('log.json', [])
+    const kept = log.filter((r) => r.group_id !== groupId)
+    if (kept.length === log.length) return 0
+    await writeJson('log.json', kept)
+    return log.length - kept.length
+  }
+  const rows = await q(
+    'delete from log_entries where group_id = $1 and user_id is not distinct from $2 returning id',
+    [groupId, userId])
+  return rows.length
 }
 
 /* ----------------------------------------------------------------- weight */
